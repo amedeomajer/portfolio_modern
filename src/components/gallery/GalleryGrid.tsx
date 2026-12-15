@@ -203,21 +203,29 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
       onPointerCancel={onPointerUp}
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" data-photo-halo>
-        <AnimatePresence initial={false}>
-          {item.thumbnailUrl && (
+        {/* A neutral pool of light stays visible even when the frame is very dark. */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#53504a_0%,#292724_54%,#101010_94%)]" />
+        <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_22%,black_48%,transparent_98%)]">
+          <AnimatePresence initial={false}>
             <motion.div
               key={item.id}
               initial={{ opacity: 0 }}
-              animate={{ opacity: 0.26 }}
+              animate={{ opacity: 0.62 }}
               exit={{ opacity: 0 }}
               transition={{ duration: reduceMotion ? 0 : 0.32 }}
-              className="absolute inset-[-12%] scale-110 blur-[64px]"
+              className="absolute inset-[-8%] blur-[48px] brightness-[1.4] saturate-[1.15] mix-blend-screen"
             >
-              <Image src={item.thumbnailUrl} alt="" fill sizes="320px" className="object-cover" />
+              <Image
+                src={item.thumbnailUrl || item.imageUrl}
+                alt=""
+                fill
+                sizes="320px"
+                className="object-cover"
+                draggable={false}
+              />
             </motion.div>
-          )}
-        </AnimatePresence>
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_12%,#101010_95%)]" />
+          </AnimatePresence>
+        </div>
       </div>
 
       {/* Close */}
