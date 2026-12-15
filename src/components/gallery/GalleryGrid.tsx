@@ -331,7 +331,7 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
                 >
                   <ChevronLeft className="h-6 w-6" />
                 </button>
-                <p aria-live="polite" className="whitespace-nowrap tabular-nums text-[#cec6b9] [translate:0_var(--photo-caption-offset)]">{index + 1} / {items.length}</p>
+                <p aria-live="polite" className="whitespace-nowrap text-sm tabular-nums text-[#cec6b9] sm:text-base [translate:0_var(--photo-caption-offset)]">{index + 1} / {items.length}</p>
                 <button
                   type="button"
                   className={`${LIGHTBOX_ARROW_CLASS} min-[1188px]:-right-14`}
@@ -388,7 +388,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   if (!featured) {
     return (
       <section aria-label="Gallery" className="mt-5 grid min-h-[15rem] content-end border-b border-[#f3eee6]/20 bg-[#161616] p-5 sm:mt-7 sm:min-h-[20rem] sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#c9c0b3]">Gallery</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.24em] sm:text-base text-[#c9c0b3]">Gallery</p>
         <p className="mt-2 font-bricolage text-2xl">No photographs yet.</p>
       </section>
     );
@@ -425,14 +425,14 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
           </button>
         </div>
         {featuredMetadata.length > 0 && (
-          <figcaption className="pt-3 text-sm text-[#d2cbc1]">{featuredMetadata.join(' · ')}</figcaption>
+          <figcaption className="pt-3 text-base text-[#d2cbc1] sm:text-lg">{featuredMetadata.join(' · ')}</figcaption>
         )}
       </figure>
 
       {gallery.length > 0 && (
         <section aria-labelledby="gallery-heading" className="mt-9 sm:mt-12">
           <div className="mb-3 flex items-baseline justify-between gap-4 sm:mb-4">
-            <h2 id="gallery-heading" className="text-xs font-semibold uppercase tracking-[0.24em]">Gallery</h2>
+            <h2 id="gallery-heading" className="text-sm font-semibold uppercase tracking-[0.24em] sm:text-base">Gallery</h2>
             <span className="text-xs tabular-nums text-[#c9c0b3]">{gallery.length} {gallery.length === 1 ? 'photograph' : 'photographs'}</span>
           </div>
           <div className="relative isolate grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
