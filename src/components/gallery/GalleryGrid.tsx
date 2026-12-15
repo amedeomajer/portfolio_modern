@@ -343,8 +343,8 @@ function GalleryGlow({ src, sizes, featured = false }: { src: string; sizes: str
       className="pointer-events-none absolute inset-0 z-0 mix-blend-screen"
     >
       <div className={featured
-        ? 'absolute inset-0 scale-[1.035] opacity-70 blur-[24px] brightness-[1.55] saturate-[1.15] sm:blur-[36px]'
-        : 'absolute inset-0 scale-[1.045] opacity-[.65] blur-[18px] brightness-[1.45] saturate-[1.12] sm:blur-[26px]'
+        ? 'absolute inset-0 scale-[1.035] opacity-[.62] blur-[36px] brightness-[1.46] saturate-[1.15] sm:blur-[54px]'
+        : 'absolute inset-0 scale-[1.045] opacity-[.57] blur-[28px] brightness-[1.38] saturate-[1.12] sm:blur-[40px]'
       }>
         <Image src={src} alt="" fill sizes={sizes} className="object-cover" draggable={false} />
       </div>
