@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { GalleryItem } from '@/types/gallery';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -33,6 +33,9 @@ interface LightboxProps {
   onClose: () => void;
   onNavigate: (index: number) => void;
 }
+
+const LIGHTBOX_ARROW_CLASS =
+  'grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-[#101010]/75 text-white hover:bg-[#101010] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 [translate:0_var(--photo-caption-offset)] min-[1188px]:absolute min-[1188px]:top-1/2 min-[1188px]:[translate:0_-50%]';
 
 const CLOSE_ANIMATION_MS = 200;
 const SWIPE_THRESHOLD_PX = 60;
@@ -268,32 +271,6 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
         <X className="h-8 w-8" />
       </button>
 
-      {/* Prev / Next arrows */}
-      {items.length > 1 && (
-        <>
-          <button
-            className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 z-20 rounded-full border border-white/15 bg-[#101010]/75 p-2 text-white hover:bg-[#101010] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            onClick={(e) => {
-              e.stopPropagation();
-              goPrev();
-            }}
-            aria-label="Previous image"
-          >
-            <ChevronLeft className="h-8 w-8" />
-          </button>
-          <button
-            className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 z-20 rounded-full border border-white/15 bg-[#101010]/75 p-2 text-white hover:bg-[#101010] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            onClick={(e) => {
-              e.stopPropagation();
-              goNext();
-            }}
-            aria-label="Next image"
-          >
-            <ChevronRight className="h-8 w-8" />
-          </button>
-        </>
-      )}
-
       {/* Image */}
       <div
         className="relative z-10 mx-3 flex h-[82dvh] w-full max-w-5xl flex-col sm:mx-12"
@@ -329,11 +306,11 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
         </div>
         {(hasExif || items.length > 1) && (
           <div
-            className="mt-2 flex shrink-0 items-start justify-between gap-3 text-left text-xs leading-relaxed text-[#e2dacf]"
-            style={{ marginInlineStart: insetX, translate: `0 ${-insetY}px` }}
+            className="mt-2 flex shrink-0 flex-col gap-2 text-left text-xs leading-relaxed text-[#e2dacf] min-[1188px]:flex-row min-[1188px]:items-start"
+            style={{ '--photo-caption-offset': `${-insetY}px` } as CSSProperties}
           >
             {hasExif && (
-              <div aria-label="Photo metadata" role="group" className="flex min-w-0 flex-wrap gap-x-3 gap-y-1 break-words">
+              <div aria-label="Photo metadata" role="group" className="flex min-w-0 flex-wrap gap-x-3 gap-y-1 break-words [translate:0_var(--photo-caption-offset)]" style={{ marginInlineStart: insetX }}>
                 {exif.dateTaken && <span className="min-w-0">{formatDate(exif.dateTaken)}</span>}
                 {exif.camera && <span className="min-w-0">{exif.camera}</span>}
                 {exif.lens && <span className="min-w-0">{exif.lens}</span>}
@@ -345,7 +322,25 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
               </div>
             )}
             {items.length > 1 && (
-              <p aria-live="polite" className="ml-auto shrink-0 whitespace-nowrap tabular-nums text-[#cec6b9]">{index + 1} / {items.length}</p>
+              <div role="group" aria-label="Photo navigation" className="flex shrink-0 items-center justify-center gap-4 min-[1188px]:ml-auto">
+                <button
+                  type="button"
+                  className={`${LIGHTBOX_ARROW_CLASS} min-[1188px]:-left-14`}
+                  onClick={goPrev}
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft className="h-6 w-6" />
+                </button>
+                <p aria-live="polite" className="whitespace-nowrap tabular-nums text-[#cec6b9] [translate:0_var(--photo-caption-offset)]">{index + 1} / {items.length}</p>
+                <button
+                  type="button"
+                  className={`${LIGHTBOX_ARROW_CLASS} min-[1188px]:-right-14`}
+                  onClick={goNext}
+                  aria-label="Next image"
+                >
+                  <ChevronRight className="h-6 w-6" />
+                </button>
+              </div>
             )}
           </div>
         )}
