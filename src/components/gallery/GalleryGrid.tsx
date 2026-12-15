@@ -360,7 +360,7 @@ function prefetchImage(src: string) {
   img.src = src;
 }
 
-const TILE_SIZES = '(min-width: 1440px) and (min-aspect-ratio: 2/1) 23vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 384px';
+const TILE_SIZES = '(max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 384px';
 
 function GalleryGlow({ src, sizes, featured = false }: { src: string; sizes: string; featured?: boolean }) {
   // Blur a bounded thumbnail into transparent space. Clipping or masking the
@@ -386,6 +386,7 @@ const RAIL_ARROW_CLASS =
 
 export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [loadedRatios, setLoadedRatios] = useState<Record<string, number>>({});
   const railRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [railBounds, setRailBounds] = useState({ previous: false, next: false, scrollbar: 0 });
@@ -455,6 +456,15 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
     );
   }
 
+  const photoRatio = (item: GalleryItem) => loadedRatios[item.id]
+    ?? (item.width && item.height && item.width > 0 && item.height > 0 ? item.width / item.height : 4 / 3);
+  const rememberRatio = (item: GalleryItem, img: HTMLImageElement) => {
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const ratio = img.naturalWidth / img.naturalHeight;
+    if (Math.abs(photoRatio(item) - ratio) < 0.005) return;
+    setLoadedRatios((current) => ({ ...current, [item.id]: ratio }));
+  };
+
   const featuredExif = featured.exif;
   const featuredMetadata = [
     featuredExif?.camera,
@@ -463,6 +473,27 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   ].filter(Boolean);
   const gallery = items.filter((item) => item.id !== featured.id);
   const sequence = [featured, ...gallery];
+  // Place each photo in the shorter lane without changing gallery or tab order.
+  // Distances are expressed in tile heights plus a fixed gap per preceding tile.
+  const lanes = [{ length: 0, count: 0 }, { length: 0, count: 0 }];
+  const strip = gallery.map((item) => {
+    const score = (lane: typeof lanes[number]) => lane.length + lane.count * 0.05;
+    const row = score(lanes[0]) <= score(lanes[1]) ? 0 : 1;
+    const lane = lanes[row];
+    const ratio = photoRatio(item);
+    const style = {
+      '--photo-ratio': ratio, '--photo-row': row,
+      '--photo-offset': lane.length, '--photo-gaps': lane.count,
+    } as CSSProperties;
+    lane.length += ratio;
+    lane.count += 1;
+    return { item, ratio, style };
+  });
+  const trackStyle = {
+    '--top-length': lanes[0].length, '--top-gaps': Math.max(0, lanes[0].count - 1),
+    '--bottom-length': lanes[1].length, '--bottom-gaps': Math.max(0, lanes[1].count - 1),
+  } as CSSProperties;
+  const featuredStyle = { '--photo-ratio': photoRatio(featured) } as CSSProperties;
 
   return (
     <>
@@ -470,8 +501,8 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
         className={`${wide.split} ${hasGallery ? wide.withRail : ''}`}
         style={{ '--scrollbar-space': `${railBounds.scrollbar}px` } as CSSProperties}
       >
-        <figure className={`mt-6 sm:mt-8 ${wide.featured}`}>
-          <div className="relative isolate">
+        <figure className={`mt-6 sm:mt-8 ${wide.featured}`} style={featuredStyle}>
+          <div className={`relative isolate ${wide.featuredArtwork}`}>
             <GalleryGlow src={featured.thumbnailUrl || featured.imageUrl} sizes="320px" featured />
             <button
               type="button"
@@ -485,12 +516,13 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                 fill
                 sizes={hasGallery ? '(min-width: 1440px) and (min-aspect-ratio: 2/1) 27vw, (max-width: 1280px) 100vw, 1184px' : '(max-width: 1280px) 100vw, 1280px'}
                 priority
-                className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.015] motion-reduce:transition-none"
+                onLoad={(event) => rememberRatio(featured, event.currentTarget)}
+                className={`object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.015] motion-reduce:transition-none ${wide.photo}`}
               />
             </button>
           </div>
           {featuredMetadata.length > 0 && (
-            <figcaption className="pt-3 text-base text-[#d2cbc1] sm:text-lg">{featuredMetadata.join(' · ')}</figcaption>
+            <figcaption className={`pt-3 text-base text-[#d2cbc1] sm:text-lg ${wide.featuredCaption}`}>{featuredMetadata.join(' · ')}</figcaption>
           )}
         </figure>
 
@@ -523,12 +555,13 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                 role={railBounds.previous || railBounds.next ? 'region' : undefined}
                 aria-label={railBounds.previous || railBounds.next ? 'Scrollable photographs' : undefined}
               >
-                <div ref={trackRef} className={`relative isolate grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 ${wide.track}`}>
-                  {gallery.map((item, index) => {
+                <div ref={trackRef} className={`relative isolate grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 ${wide.track}`} style={trackStyle}>
+                  {strip.map(({ item, ratio, style }, index) => {
                     const thumbnail = item.thumbnailUrl || item.imageUrl;
+                    const sizes = `(min-width: 1440px) and (min-aspect-ratio: 2/1) min(100vw, ${ratio * 50}dvh), ${TILE_SIZES}`;
                     return (
-                      <div key={item.id} className="relative">
-                        <GalleryGlow src={thumbnail} sizes={TILE_SIZES} />
+                      <div key={item.id} className={`relative ${wide.tile}`} style={style}>
+                        <GalleryGlow src={thumbnail} sizes={sizes} />
                         <button
                           type="button"
                           className={`group relative z-10 block aspect-[4/5] w-full overflow-hidden bg-[#191918] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:aspect-[4/3] ${wide.tileButton}`}
@@ -540,8 +573,9 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                             src={thumbnail}
                             alt={item.title || 'Gallery photograph'}
                             fill
-                            className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.035] motion-reduce:transition-none"
-                            sizes={TILE_SIZES}
+                            className={`object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.035] motion-reduce:transition-none ${wide.photo}`}
+                            onLoad={(event) => rememberRatio(item, event.currentTarget)}
+                            sizes={sizes}
                           />
                         </button>
                       </div>

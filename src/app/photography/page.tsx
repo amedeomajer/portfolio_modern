@@ -23,20 +23,14 @@ export default async function PhotographyPage() {
   return (
     <main className="min-h-[100dvh] bg-[#101010] text-[#f3eee6]">
       <div className={`mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:px-12 lg:pb-28 ${wide.shell}`}>
-        <nav aria-label="Portfolio" className="flex items-center justify-between border-b border-[#f3eee6]/25 py-4 sm:py-5">
-          <span className="font-bricolage text-2xl font-bold leading-none tracking-[-0.09em] sm:text-3xl" aria-hidden="true">
-            AM
-          </span>
-          <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-base font-semibold transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
-            <span aria-hidden="true">←</span> Portfolio
-          </Link>
-        </nav>
-
-        <header className={`border-b border-[#f3eee6]/25 pb-5 pt-9 sm:pb-7 sm:pt-12 lg:pt-16 ${wide.pageHeader}`}>
-          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#d2cbc1] sm:text-sm">Amedeo Majer</p>
-          <h1 className="mt-2 font-bricolage text-[clamp(2.5rem,10vw,6.25rem)] font-bold leading-[0.94] tracking-[-0.065em]">
+        <header className={`grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 border-b border-[#f3eee6]/25 pb-5 pt-4 sm:pb-7 sm:pt-8 ${wide.pageHeader}`}>
+          <p className="col-start-1 row-start-1 self-center text-xs font-semibold uppercase tracking-[0.3em] text-[#d2cbc1] sm:self-end sm:text-sm">Amedeo Majer</p>
+          <h1 className="col-span-2 row-start-2 mt-2 font-bricolage text-[clamp(2.5rem,10vw,6.25rem)] font-bold leading-[0.94] tracking-[-0.065em] sm:col-span-1">
             Photography
           </h1>
+          <Link href="/" className="col-start-2 row-start-1 inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-base font-semibold transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:row-span-2">
+            <span aria-hidden="true">←</span> Portfolio
+          </Link>
         </header>
 
         <GalleryGrid items={items} />
