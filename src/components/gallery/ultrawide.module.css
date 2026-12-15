@@ -1,11 +1,34 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Flatten the scroll wrappers in the regular layout, so the featured
+   frame still appears above the gallery heading and vertical grid. */
+.railFrame,
+.rail,
+.track {
+  display: contents;
+}
+
+.galleryHeader {
+  order: 1;
+}
+
+.galleryHeader[data-has-gallery="false"],
 .railControls {
   display: none;
+}
+
+.tiles {
+  order: 2;
 }
 
 @media (min-width: 1440px) and (min-aspect-ratio: 2/1) {
   .shell.shell {
     max-width: none;
-    padding-inline: clamp(2.5rem, 3vw, 8rem);
+    --page-gutter: clamp(2.5rem, 3vw, 8rem);
+    padding-inline: var(--page-gutter);
     display: flex;
     flex-direction: column;
     height: 100dvh;
@@ -18,71 +41,26 @@
     padding-bottom: 1.25rem;
   }
 
-  .split {
+  .layout {
     --rail-gap: 1rem;
-    --rail-inset: clamp(2rem, 2vw, 3rem);
+    --rail-inset: var(--page-gutter);
     --glow-room: clamp(1.75rem, 3dvh, 3rem);
     --gallery-header: 2.75rem;
-    --caption-space: 2rem;
-    --featured-height: min(65dvh, 50rem);
-    container-type: size;
     flex: 1;
     min-height: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(0.75rem, 1.25vw, 3rem);
     margin-top: 1.25rem;
   }
 
-  .withRail {
-    --featured-height: max(0px, calc(100cqh - var(--gallery-header) - var(--glow-room) * 2 - var(--caption-space) - var(--scrollbar-space, 0px)));
-    grid-template-columns: clamp(20rem, 27vw, 60rem) minmax(0, 1fr);
-  }
-
-  .split > .featured,
-  .gallery.gallery {
-    min-width: 0;
+  .galleryHeader,
+  .galleryHeader[data-has-gallery="false"] {
+    display: flex;
+    order: 0;
     margin-top: 0;
-  }
-
-  .split > .featured {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    max-width: 80rem;
-    padding-block: var(--glow-room);
-  }
-
-  .withRail > .featured {
-    padding-top: calc(var(--gallery-header) + var(--glow-room));
-    padding-bottom: calc(var(--glow-room) + var(--scrollbar-space, 0px));
-  }
-
-  .featuredArtwork,
-  .featuredCaption {
-    width: min(100%, calc(var(--featured-height) * var(--photo-ratio)));
-    margin-inline: auto;
-  }
-
-  .split .featuredButton {
-    aspect-ratio: var(--photo-ratio);
-  }
-
-  .gallery {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    padding-bottom: var(--caption-space);
-  }
-
-  .galleryHeader {
-    display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
     min-height: var(--gallery-header);
     flex: none;
-    padding-inline: var(--rail-inset);
   }
 
   .galleryHeader > h2 {
@@ -92,6 +70,7 @@
   .railControls {
     display: flex;
     gap: 0.5rem;
+    margin-left: auto;
   }
 
   .railFrame {
@@ -99,14 +78,16 @@
     display: flex;
     flex: 1;
     min-height: 0;
+    margin-inline: calc(-1 * var(--page-gutter));
   }
 
   .railFrame:has(.rail:focus-visible) {
     outline: 2px solid currentColor;
-    outline-offset: 3px;
+    outline-offset: -3px;
   }
 
   .rail {
+    display: block;
     flex: 1;
     min-width: 0;
     container-type: size;
@@ -119,19 +100,44 @@
   }
 
   .rail .track {
-    --tile-height: max(0px, calc((100cqh - var(--glow-room) * 2 - var(--rail-gap)) / 2));
+    --photo-height: max(0px, calc(100cqh - var(--glow-room) * 2 - var(--caption-space)));
+    --featured-width: calc(var(--photo-height) * var(--featured-ratio));
+    --tile-height: max(0px, calc((var(--photo-height) - var(--rail-gap)) / 2));
     display: block;
-    width: calc(2 * var(--rail-inset) + max(
+    position: relative;
+    isolation: isolate;
+    width: calc(2 * var(--rail-inset) + var(--featured-width) + var(--featured-gap) + max(
       var(--tile-height) * var(--top-length) + var(--rail-gap) * var(--top-gaps),
       var(--tile-height) * var(--bottom-length) + var(--rail-gap) * var(--bottom-gaps)
     ));
     height: 100cqh;
   }
 
+  .track .tiles {
+    display: contents;
+  }
+
+  .track .featured {
+    position: absolute;
+    top: var(--glow-room);
+    left: var(--rail-inset);
+    margin-top: 0;
+    width: var(--featured-width);
+  }
+
+  .track .featuredButton {
+    height: var(--photo-height);
+    aspect-ratio: auto;
+  }
+
+  .featuredCaption {
+    width: max-content;
+  }
+
   .track .tile {
     position: absolute;
     top: calc(var(--glow-room) + var(--photo-row) * (var(--tile-height) + var(--rail-gap)));
-    left: calc(var(--rail-inset) + var(--tile-height) * var(--photo-offset) + var(--rail-gap) * var(--photo-gaps));
+    left: calc(var(--rail-inset) + var(--featured-width) + var(--featured-gap) + var(--tile-height) * var(--photo-offset) + var(--rail-gap) * var(--photo-gaps));
     width: calc(var(--tile-height) * var(--photo-ratio));
     height: var(--tile-height);
   }
@@ -172,12 +178,12 @@
     height: 100%;
   }
 
-  .split .photo {
+  .track .photo {
     object-fit: contain;
   }
 
-  .split .tileButton:hover .photo,
-  .split .featuredButton:hover .photo {
+  .track .tileButton:hover .photo,
+  .track .featuredButton:hover .photo {
     transform: none;
   }
 }

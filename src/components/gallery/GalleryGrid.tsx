@@ -391,7 +391,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [railBounds, setRailBounds] = useState({ previous: false, next: false, scrollbar: 0 });
   const featured = items.find((item) => item.featured) ?? items[0];
-  const hasGallery = Boolean(featured) && items.some((item) => item.id !== featured?.id);
+  const hasFeatured = Boolean(featured);
 
   const updateRailBounds = useCallback(() => {
     const rail = railRef.current;
@@ -436,7 +436,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
       observer.disconnect();
       rail.removeEventListener('wheel', onWheel);
     };
-  }, [hasGallery, updateRailBounds]);
+  }, [hasFeatured, updateRailBounds]);
 
   const scrollRail = (direction: -1 | 1) => {
     const rail = railRef.current;
@@ -490,72 +490,77 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
     return { item, ratio, style };
   });
   const trackStyle = {
+    '--featured-ratio': photoRatio(featured),
+    '--featured-gap': gallery.length > 0 ? 'var(--rail-gap)' : '0px',
+    '--caption-space': featuredMetadata.length > 0 ? '2rem' : '0px',
     '--top-length': lanes[0].length, '--top-gaps': Math.max(0, lanes[0].count - 1),
     '--bottom-length': lanes[1].length, '--bottom-gaps': Math.max(0, lanes[1].count - 1),
   } as CSSProperties;
-  const featuredStyle = { '--photo-ratio': photoRatio(featured) } as CSSProperties;
+  const featuredRatio = photoRatio(featured);
+  const hasGallery = gallery.length > 0;
+  const canScroll = railBounds.previous || railBounds.next;
+  const featuredSizes = `(min-width: 1440px) and (min-aspect-ratio: 2/1) min(100vw, ${featuredRatio * 100}dvh), (max-width: 1280px) 100vw, 1184px`;
 
   return (
     <>
-      <div
-        className={`${wide.split} ${hasGallery ? wide.withRail : ''}`}
+      <section
+        className={wide.layout}
+        aria-labelledby={hasGallery ? 'gallery-heading' : undefined}
+        aria-label={hasGallery ? undefined : 'Photography'}
         style={{ '--scrollbar-space': `${railBounds.scrollbar}px` } as CSSProperties}
       >
-        <figure className={`mt-6 sm:mt-8 ${wide.featured}`} style={featuredStyle}>
-          <div className={`relative isolate ${wide.featuredArtwork}`}>
-            <GalleryGlow src={featured.thumbnailUrl || featured.imageUrl} sizes="320px" featured />
-            <button
-              type="button"
-              className={`group relative z-10 block aspect-[4/5] w-full overflow-hidden bg-[#191918] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:aspect-[2.4/1] ${wide.featuredButton}`}
-              onClick={() => setSelectedIndex(0)}
-              aria-label={`Open featured photo: ${featured.title || 'untitled photograph'}`}
-            >
-              <Image
-                src={featured.imageUrl}
-                alt={featured.title || 'Featured photograph'}
-                fill
-                sizes={hasGallery ? '(min-width: 1440px) and (min-aspect-ratio: 2/1) 27vw, (max-width: 1280px) 100vw, 1184px' : '(max-width: 1280px) 100vw, 1280px'}
-                priority
-                onLoad={(event) => rememberRatio(featured, event.currentTarget)}
-                className={`object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.015] motion-reduce:transition-none ${wide.photo}`}
-              />
-            </button>
-          </div>
-          {featuredMetadata.length > 0 && (
-            <figcaption className={`pt-3 text-base text-[#d2cbc1] sm:text-lg ${wide.featuredCaption}`}>{featuredMetadata.join(' · ')}</figcaption>
-          )}
-        </figure>
-
-        {gallery.length > 0 && (
-          <section aria-labelledby="gallery-heading" className={`mt-9 sm:mt-12 ${wide.gallery}`}>
-            <div className={wide.galleryHeader}>
-              <h2 id="gallery-heading" className="mb-3 text-sm font-semibold uppercase tracking-[0.24em] sm:text-base sm:mb-4">Gallery</h2>
-              <div className={wide.railControls} role="group" aria-label="Gallery scrolling">
-                {(railBounds.previous || railBounds.next) && (
-                  <>
-                    <button type="button" className={RAIL_ARROW_CLASS} aria-label="Scroll gallery left" aria-controls="photo-rail" aria-disabled={!railBounds.previous} onClick={() => scrollRail(-1)}>
-                      <ChevronLeft className="h-5 w-5" />
-                    </button>
-                    <button type="button" className={RAIL_ARROW_CLASS} aria-label="Scroll gallery right" aria-controls="photo-rail" aria-disabled={!railBounds.next} onClick={() => scrollRail(1)}>
-                      <ChevronRight className="h-5 w-5" />
-                    </button>
-                  </>
-                )}
-              </div>
+        <div className={`mt-9 sm:mt-12 ${wide.galleryHeader}`} data-has-gallery={hasGallery}>
+          {hasGallery && <h2 id="gallery-heading" className="mb-3 text-sm font-semibold uppercase tracking-[0.24em] sm:text-base sm:mb-4">Gallery</h2>}
+          {canScroll && (
+            <div className={wide.railControls} role="group" aria-label="Gallery scrolling">
+              <button type="button" className={RAIL_ARROW_CLASS} aria-label="Scroll gallery left" aria-controls="photo-rail" aria-disabled={!railBounds.previous} onClick={() => scrollRail(-1)}>
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button type="button" className={RAIL_ARROW_CLASS} aria-label="Scroll gallery right" aria-controls="photo-rail" aria-disabled={!railBounds.next} onClick={() => scrollRail(1)}>
+                <ChevronRight className="h-5 w-5" />
+              </button>
             </div>
-            <div className={wide.railFrame}>
-              <div
-                className={`${wide.rail} focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2`}
-                id="photo-rail"
-                data-more-left={railBounds.previous}
-                data-more-right={railBounds.next}
-                ref={railRef}
-                onScroll={updateRailBounds}
-                tabIndex={railBounds.previous || railBounds.next ? 0 : undefined}
-                role={railBounds.previous || railBounds.next ? 'region' : undefined}
-                aria-label={railBounds.previous || railBounds.next ? 'Scrollable photographs' : undefined}
-              >
-                <div ref={trackRef} className={`relative isolate grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 ${wide.track}`} style={trackStyle}>
+          )}
+        </div>
+        <div className={wide.railFrame}>
+          <div
+            className={`${wide.rail} focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2`}
+            id="photo-rail"
+            data-more-left={railBounds.previous}
+            data-more-right={railBounds.next}
+            ref={railRef}
+            onScroll={updateRailBounds}
+            tabIndex={canScroll ? 0 : undefined}
+            role={canScroll ? 'region' : undefined}
+            aria-label={canScroll ? 'Scrollable photographs' : undefined}
+          >
+            <div ref={trackRef} className={wide.track} style={trackStyle}>
+              <figure className={`mt-6 sm:mt-8 ${wide.featured}`}>
+                <div className="relative isolate">
+                  <GalleryGlow src={featured.thumbnailUrl || featured.imageUrl} sizes="320px" featured />
+                  <button
+                    type="button"
+                    className={`group relative z-10 block aspect-[4/5] w-full overflow-hidden bg-[#191918] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:aspect-[2.4/1] ${wide.featuredButton}`}
+                    onClick={() => setSelectedIndex(0)}
+                    aria-label={`Open featured photo: ${featured.title || 'untitled photograph'}`}
+                  >
+                    <Image
+                      src={featured.imageUrl}
+                      alt={featured.title || 'Featured photograph'}
+                      fill
+                      sizes={featuredSizes}
+                      priority
+                      onLoad={(event) => rememberRatio(featured, event.currentTarget)}
+                      className={`object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.015] motion-reduce:transition-none ${wide.photo}`}
+                    />
+                  </button>
+                </div>
+                {featuredMetadata.length > 0 && (
+                  <figcaption className={`pt-3 text-base text-[#d2cbc1] sm:text-lg ${wide.featuredCaption}`}>{featuredMetadata.join(' · ')}</figcaption>
+                )}
+              </figure>
+              {hasGallery && (
+                <div className={`relative isolate grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 ${wide.tiles}`}>
                   {strip.map(({ item, ratio, style }, index) => {
                     const thumbnail = item.thumbnailUrl || item.imageUrl;
                     const sizes = `(min-width: 1440px) and (min-aspect-ratio: 2/1) min(100vw, ${ratio * 50}dvh), ${TILE_SIZES}`;
@@ -582,11 +587,11 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                     );
                   })}
                 </div>
-              </div>
+              )}
             </div>
-          </section>
-        )}
-      </div>
+          </div>
+        </div>
+      </section>
 
       {selectedIndex !== null && (
         <Lightbox
