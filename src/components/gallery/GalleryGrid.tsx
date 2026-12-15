@@ -431,10 +431,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
 
       {gallery.length > 0 && (
         <section aria-labelledby="gallery-heading" className="mt-9 sm:mt-12">
-          <div className="mb-3 flex items-baseline justify-between gap-4 sm:mb-4">
-            <h2 id="gallery-heading" className="text-sm font-semibold uppercase tracking-[0.24em] sm:text-base">Gallery</h2>
-            <span className="text-xs tabular-nums text-[#c9c0b3]">{gallery.length} {gallery.length === 1 ? 'photograph' : 'photographs'}</span>
-          </div>
+          <h2 id="gallery-heading" className="mb-3 text-sm font-semibold uppercase tracking-[0.24em] sm:text-base sm:mb-4">Gallery</h2>
           <div className="relative isolate grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {gallery.map((item, index) => {
               const thumbnail = item.thumbnailUrl || item.imageUrl;
