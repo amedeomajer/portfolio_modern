@@ -388,7 +388,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const [railBounds, setRailBounds] = useState({ previous: false, next: false });
+  const [railBounds, setRailBounds] = useState({ previous: false, next: false, scrollbar: 0 });
   const featured = items.find((item) => item.featured) ?? items[0];
   const hasGallery = Boolean(featured) && items.some((item) => item.id !== featured?.id);
 
@@ -398,7 +398,9 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
     const canScroll = getComputedStyle(rail).overflowX === 'auto' && rail.scrollWidth > rail.clientWidth + 2;
     const previous = canScroll && rail.scrollLeft > 2;
     const next = canScroll && rail.scrollWidth - rail.clientWidth - rail.scrollLeft > 2;
-    setRailBounds((current) => current.previous === previous && current.next === next ? current : { previous, next });
+    const scrollbar = rail.offsetHeight - rail.clientHeight;
+    setRailBounds((current) => current.previous === previous && current.next === next && current.scrollbar === scrollbar
+      ? current : { previous, next, scrollbar });
   }, []);
 
   useEffect(() => {
@@ -409,7 +411,30 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
     observer.observe(rail);
     observer.observe(track);
     updateRailBounds();
-    return () => observer.disconnect();
+
+    const onWheel = (event: WheelEvent) => {
+      // Preserve sideways trackpad gestures, Shift+wheel, and browser zoom.
+      if (
+        event.ctrlKey || event.shiftKey || !event.cancelable ||
+        Math.abs(event.deltaY) <= Math.abs(event.deltaX) ||
+        getComputedStyle(rail).overflowX !== 'auto'
+      ) return;
+
+      const maxScroll = rail.scrollWidth - rail.clientWidth;
+      if (event.deltaY < 0 ? rail.scrollLeft <= 1 : rail.scrollLeft >= maxScroll - 1) return;
+
+      const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? rail.clientWidth
+        : 1;
+      event.preventDefault();
+      rail.scrollBy({ left: event.deltaY * unit, behavior: 'instant' });
+    };
+
+    rail.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      observer.disconnect();
+      rail.removeEventListener('wheel', onWheel);
+    };
   }, [hasGallery, updateRailBounds]);
 
   const scrollRail = (direction: -1 | 1) => {
@@ -441,7 +466,10 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
 
   return (
     <>
-      <div className={`${wide.split} ${hasGallery ? wide.withRail : ''}`}>
+      <div
+        className={`${wide.split} ${hasGallery ? wide.withRail : ''}`}
+        style={{ '--scrollbar-space': `${railBounds.scrollbar}px` } as CSSProperties}
+      >
         <figure className={`mt-6 sm:mt-8 ${wide.featured}`}>
           <div className="relative isolate">
             <GalleryGlow src={featured.thumbnailUrl || featured.imageUrl} sizes="320px" featured />
@@ -483,39 +511,43 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                 )}
               </div>
             </div>
-            <div
-              className={`${wide.rail} focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2`}
-              id="photo-rail"
-              ref={railRef}
-              onScroll={updateRailBounds}
-              tabIndex={railBounds.previous || railBounds.next ? 0 : undefined}
-              role={railBounds.previous || railBounds.next ? 'region' : undefined}
-              aria-label={railBounds.previous || railBounds.next ? 'Scrollable photographs' : undefined}
-            >
-              <div ref={trackRef} className={`relative isolate grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 ${wide.track}`}>
-                {gallery.map((item, index) => {
-                  const thumbnail = item.thumbnailUrl || item.imageUrl;
-                  return (
-                    <div key={item.id} className="relative">
-                      <GalleryGlow src={thumbnail} sizes={TILE_SIZES} />
-                      <button
-                        type="button"
-                        className={`group relative z-10 block aspect-[4/5] w-full overflow-hidden bg-[#191918] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:aspect-[4/3] ${wide.tileButton}`}
-                        onClick={() => setSelectedIndex(index + 1)}
-                        onMouseEnter={() => prefetchImage(item.imageUrl)}
-                        aria-label={item.title ? `Open photo: ${item.title}` : `Open photo ${index + 2}`}
-                      >
-                        <Image
-                          src={thumbnail}
-                          alt={item.title || 'Gallery photograph'}
-                          fill
-                          className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.035] motion-reduce:transition-none"
-                          sizes={TILE_SIZES}
-                        />
-                      </button>
-                    </div>
-                  );
-                })}
+            <div className={wide.railFrame}>
+              <div
+                className={`${wide.rail} focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2`}
+                id="photo-rail"
+                data-more-left={railBounds.previous}
+                data-more-right={railBounds.next}
+                ref={railRef}
+                onScroll={updateRailBounds}
+                tabIndex={railBounds.previous || railBounds.next ? 0 : undefined}
+                role={railBounds.previous || railBounds.next ? 'region' : undefined}
+                aria-label={railBounds.previous || railBounds.next ? 'Scrollable photographs' : undefined}
+              >
+                <div ref={trackRef} className={`relative isolate grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 ${wide.track}`}>
+                  {gallery.map((item, index) => {
+                    const thumbnail = item.thumbnailUrl || item.imageUrl;
+                    return (
+                      <div key={item.id} className="relative">
+                        <GalleryGlow src={thumbnail} sizes={TILE_SIZES} />
+                        <button
+                          type="button"
+                          className={`group relative z-10 block aspect-[4/5] w-full overflow-hidden bg-[#191918] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:aspect-[4/3] ${wide.tileButton}`}
+                          onClick={() => setSelectedIndex(index + 1)}
+                          onMouseEnter={() => prefetchImage(item.imageUrl)}
+                          aria-label={item.title ? `Open photo: ${item.title}` : `Open photo ${index + 2}`}
+                        >
+                          <Image
+                            src={thumbnail}
+                            alt={item.title || 'Gallery photograph'}
+                            fill
+                            className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.035] motion-reduce:transition-none"
+                            sizes={TILE_SIZES}
+                          />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </section>
