@@ -331,6 +331,26 @@ function prefetchImage(src: string) {
   img.src = src;
 }
 
+const TILE_SIZES = '(max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 384px';
+
+function GalleryGlow({ src, sizes, featured = false }: { src: string; sizes: string; featured?: boolean }) {
+  // All halos sit below the photo buttons, including neighboring buttons.
+  return (
+    <div
+      aria-hidden="true"
+      data-gallery-glow
+      className="pointer-events-none absolute -inset-x-3 -inset-y-4 z-0 overflow-hidden rounded-[24px] mix-blend-screen [mask-image:radial-gradient(ellipse_at_center,black_42%,black_66%,transparent_100%)] sm:-inset-x-5 sm:-inset-y-6"
+    >
+      <div className={featured
+        ? 'absolute inset-3 scale-105 opacity-70 blur-[28px] brightness-[1.55] saturate-[1.15] sm:blur-[42px]'
+        : 'absolute inset-2 scale-110 opacity-[.65] blur-[20px] brightness-[1.45] saturate-[1.12] sm:blur-[26px]'
+      }>
+        <Image src={src} alt="" fill sizes={sizes} className="object-cover" draggable={false} />
+      </div>
+    </div>
+  );
+}
+
 export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
@@ -350,22 +370,25 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
 
   return (
     <>
-      <figure className="mt-5 sm:mt-7">
-        <button
-          type="button"
-          className="group relative block aspect-[4/5] w-full overflow-hidden bg-[#191918] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:aspect-[2.4/1]"
-          onClick={() => setSelectedIndex(0)}
-          aria-label={`Open featured photo: ${featured.title || 'untitled photograph'}`}
-        >
-          <Image
-            src={featured.imageUrl}
-            alt={featured.title || 'Featured photograph'}
-            fill
-            sizes="(max-width: 1280px) 100vw, 1184px"
-            priority
-            className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.015] motion-reduce:transition-none"
-          />
-        </button>
+      <figure className="mt-6 sm:mt-8">
+        <div className="relative isolate">
+          <GalleryGlow src={featured.thumbnailUrl || featured.imageUrl} sizes="320px" featured />
+          <button
+            type="button"
+            className="group relative z-10 block aspect-[4/5] w-full overflow-hidden bg-[#191918] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:aspect-[2.4/1]"
+            onClick={() => setSelectedIndex(0)}
+            aria-label={`Open featured photo: ${featured.title || 'untitled photograph'}`}
+          >
+            <Image
+              src={featured.imageUrl}
+              alt={featured.title || 'Featured photograph'}
+              fill
+              sizes="(max-width: 1280px) 100vw, 1184px"
+              priority
+              className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.015] motion-reduce:transition-none"
+            />
+          </button>
+        </div>
         <figcaption className="flex items-baseline gap-3 pt-3 text-sm text-[#d2cbc1]">
           <span className="text-xs tabular-nums">01</span>
           <span>{featured.title || 'Featured photograph'}</span>
@@ -378,25 +401,30 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
             <h2 id="gallery-heading" className="text-xs font-semibold uppercase tracking-[0.24em]">Gallery</h2>
             <span className="text-xs tabular-nums text-[#c9c0b3]">{gallery.length} {gallery.length === 1 ? 'photograph' : 'photographs'}</span>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-            {gallery.map((item, index) => (
-              <button
-                key={item.id}
-                type="button"
-                className="group relative aspect-[4/5] overflow-hidden bg-[#191918] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:aspect-[4/3]"
-                onClick={() => setSelectedIndex(index + 1)}
-                onMouseEnter={() => prefetchImage(item.imageUrl)}
-                aria-label={item.title ? `Open photo: ${item.title}` : `Open photo ${index + 2}`}
-              >
-                <Image
-                  src={item.thumbnailUrl || item.imageUrl}
-                  alt={item.title || 'Gallery photograph'}
-                  fill
-                  className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.035] motion-reduce:transition-none"
-                  sizes="(max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 384px"
-                />
-              </button>
-            ))}
+          <div className="relative isolate grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+            {gallery.map((item, index) => {
+              const thumbnail = item.thumbnailUrl || item.imageUrl;
+              return (
+                <div key={item.id} className="relative">
+                  <GalleryGlow src={thumbnail} sizes={TILE_SIZES} />
+                  <button
+                    type="button"
+                    className="group relative z-10 block aspect-[4/5] w-full overflow-hidden bg-[#191918] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:aspect-[4/3]"
+                    onClick={() => setSelectedIndex(index + 1)}
+                    onMouseEnter={() => prefetchImage(item.imageUrl)}
+                    aria-label={item.title ? `Open photo: ${item.title}` : `Open photo ${index + 2}`}
+                  >
+                    <Image
+                      src={thumbnail}
+                      alt={item.title || 'Gallery photograph'}
+                      fill
+                      className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.035] motion-reduce:transition-none"
+                      sizes={TILE_SIZES}
+                    />
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </section>
       )}
