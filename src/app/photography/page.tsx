@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { GalleryGrid } from '@/components/gallery/GalleryGrid';
+import GlitchText from '@/components/ui/GlitchText';
+import styles from './photography.module.css';
 import { getItems } from '@/lib/storage';
 
 export const dynamic = 'force-dynamic';
@@ -23,9 +25,9 @@ export default async function PhotographyPage() {
     <main className="min-h-[100dvh] bg-[#101010] text-[#f3eee6]">
       <div className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:px-12 lg:pb-28">
         <nav aria-label="Portfolio" className="flex items-center justify-between border-b border-[#f3eee6]/25 py-4 sm:py-5">
-          <span className="font-bricolage text-2xl font-bold leading-none tracking-[-0.09em] sm:text-3xl" aria-hidden="true">
-            AM
-          </span>
+          <div aria-hidden="true">
+            <GlitchText speed={1.1} enableShadows enableOnHover className={`${styles.brand} font-bricolage`}>AM</GlitchText>
+          </div>
           <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-base font-semibold transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
             <span aria-hidden="true">←</span> Portfolio
           </Link>

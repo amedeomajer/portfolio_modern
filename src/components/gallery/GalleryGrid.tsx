@@ -23,6 +23,10 @@ function formatDate(dateStr: string): string {
   }).format(date);
 }
 
+function formatAperture(aperture: string) {
+  return `f/${aperture.replace(/^f\//i, '')}`;
+}
+
 interface LightboxProps {
   items: GalleryItem[];
   index: number;
@@ -295,11 +299,9 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
           />
         </div>
         <div className="mx-auto mt-3 w-full max-w-2xl pb-1 text-center text-[#f3eee6]">
-          <p aria-live="polite" className="text-sm font-medium">
-            {item.title || 'Untitled photograph'}
-            <span className="ml-3 text-xs tabular-nums text-[#cec6b9]">{index + 1} / {items.length}</span>
-          </p>
-          {item.description && <p className="mx-auto mt-1 max-w-prose text-sm text-[#e2dacf]">{item.description}</p>}
+          {items.length > 1 && (
+            <p aria-live="polite" className="text-xs tabular-nums text-[#cec6b9]">{index + 1} / {items.length}</p>
+          )}
           {item.exif && Object.values(item.exif).some(Boolean) && (
             <details key={item.id} className="mt-1 text-xs text-[#e2dacf]">
               <summary className="mx-auto w-fit cursor-pointer px-2 py-2 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2">Photo details</summary>
@@ -308,7 +310,7 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
                 {item.exif.camera && <span>{item.exif.camera}</span>}
                 {item.exif.lens && <span>{item.exif.lens}</span>}
                 {item.exif.focalLength && <span>{item.exif.focalLength}</span>}
-                {item.exif.aperture && <span>f/{item.exif.aperture.replace(/^f\//i, '')}</span>}
+                {item.exif.aperture && <span>{formatAperture(item.exif.aperture)}</span>}
                 {item.exif.shutterSpeed && <span>{item.exif.shutterSpeed}s</span>}
                 {item.exif.iso && <span>ISO {item.exif.iso}</span>}
                 {item.exif.location && <span>{item.exif.location}</span>}
@@ -366,6 +368,12 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
     );
   }
 
+  const featuredExif = featured.exif;
+  const featuredMetadata = [
+    featuredExif?.camera,
+    featuredExif?.focalLength,
+    featuredExif?.aperture && formatAperture(featuredExif.aperture),
+  ].filter(Boolean);
   const gallery = items.filter((item) => item.id !== featured.id);
   const sequence = [featured, ...gallery];
 
@@ -390,10 +398,9 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
             />
           </button>
         </div>
-        <figcaption className="flex items-baseline gap-3 pt-3 text-sm text-[#d2cbc1]">
-          <span className="text-xs tabular-nums">01</span>
-          <span>{featured.title || 'Featured photograph'}</span>
-        </figcaption>
+        {featuredMetadata.length > 0 && (
+          <figcaption className="pt-3 text-sm text-[#d2cbc1]">{featuredMetadata.join(' · ')}</figcaption>
+        )}
       </figure>
 
       {gallery.length > 0 && (
