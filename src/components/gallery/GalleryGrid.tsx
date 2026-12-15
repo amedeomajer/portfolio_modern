@@ -334,16 +334,17 @@ function prefetchImage(src: string) {
 const TILE_SIZES = '(max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 384px';
 
 function GalleryGlow({ src, sizes, featured = false }: { src: string; sizes: string; featured?: boolean }) {
-  // All halos sit below the photo buttons, including neighboring buttons.
+  // Blur a bounded thumbnail into transparent space. Clipping or masking the
+  // blurred layer would cut off the falloff and turn it into a visible frame.
   return (
     <div
       aria-hidden="true"
       data-gallery-glow
-      className="pointer-events-none absolute -inset-x-3 -inset-y-4 z-0 overflow-hidden rounded-[24px] mix-blend-screen [mask-image:radial-gradient(ellipse_at_center,black_42%,black_66%,transparent_100%)] sm:-inset-x-5 sm:-inset-y-6"
+      className="pointer-events-none absolute inset-0 z-0 mix-blend-screen"
     >
       <div className={featured
-        ? 'absolute inset-3 scale-105 opacity-70 blur-[28px] brightness-[1.55] saturate-[1.15] sm:blur-[42px]'
-        : 'absolute inset-2 scale-110 opacity-[.65] blur-[20px] brightness-[1.45] saturate-[1.12] sm:blur-[26px]'
+        ? 'absolute inset-0 scale-[1.035] opacity-70 blur-[24px] brightness-[1.55] saturate-[1.15] sm:blur-[36px]'
+        : 'absolute inset-0 scale-[1.045] opacity-[.65] blur-[18px] brightness-[1.45] saturate-[1.12] sm:blur-[26px]'
       }>
         <Image src={src} alt="" fill sizes={sizes} className="object-cover" draggable={false} />
       </div>
