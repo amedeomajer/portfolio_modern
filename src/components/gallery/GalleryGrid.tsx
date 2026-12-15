@@ -310,7 +310,7 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
             style={{ '--photo-caption-offset': `${-insetY}px` } as CSSProperties}
           >
             {hasExif && (
-              <div aria-label="Photo metadata" role="group" className="flex min-w-0 flex-wrap gap-x-3 gap-y-1 break-words [translate:0_var(--photo-caption-offset)]" style={{ marginInlineStart: insetX }}>
+              <div aria-label="Photo metadata" role="group" className="flex min-w-0 flex-wrap gap-x-3 gap-y-1 break-words text-sm leading-relaxed [translate:0_var(--photo-caption-offset)] sm:text-base sm:leading-relaxed" style={{ marginInlineStart: insetX }}>
                 {exif.dateTaken && <span className="min-w-0">{formatDate(exif.dateTaken)}</span>}
                 {exif.camera && <span className="min-w-0">{exif.camera}</span>}
                 {exif.lens && <span className="min-w-0">{exif.lens}</span>}
