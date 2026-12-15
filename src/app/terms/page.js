@@ -10,7 +10,7 @@ export default function TermsPage() {
     <div className="min-h-dvh bg-bg-black text-text-primary px-space-5 py-space-7 max-w-prose mx-auto">
       <Link
         href="/"
-        className="text-text-muted hover:text-white text-sm font-medium mb-space-7 inline-block transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-muted)] rounded-sm"
+        className="text-text-muted hover:text-white text-sm font-medium mb-space-7 inline-block transition-colors duration-200 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-muted) rounded-xs"
       >
         ← Back home
       </Link>

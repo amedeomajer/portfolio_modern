@@ -131,7 +131,7 @@ export function AdminPanel({ initialItems, onLogout }: AdminPanelProps) {
                     >
                       <div
                         {...provided.dragHandleProps}
-                        className="absolute top-2 left-2 z-10 p-1 bg-black/50 rounded text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute top-2 left-2 z-10 p-1 bg-black/50 rounded-sm text-white opacity-0 group-hover:opacity-100 transition-opacity"
                       >
                         <GripVertical className="h-4 w-4" />
                       </div>

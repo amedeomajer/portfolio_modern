@@ -15,7 +15,7 @@ const springSoft = {
 const easeFluid = [0.32, 0.72, 0, 1] as const;
 
 const linkClass =
-  "inline-flex items-center justify-center gap-2 px-space-4 py-space-3 rounded-xl text-white/90 font-medium hover:border-white/25 hover:bg-white/5 active:scale-[0.98] active:translate-y-px transition-all duration-300 ease-in-out text-sm leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-muted)] group";
+  "inline-flex items-center justify-center gap-2 px-space-4 py-space-3 rounded-xl text-white/90 font-medium hover:border-white/25 hover:bg-white/5 active:scale-[0.98] active:translate-y-px transition-all duration-300 ease-in-out text-sm leading-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-muted) group";
 
 const linkIconClass =
   "h-[1em] w-[1em] shrink-0 block transition-transform duration-300 ease-in-out group-hover:-translate-y-px";

@@ -35,7 +35,7 @@ const backgroundOptions: { value: BackgroundType; label: string }[] = [
 const menuPanelClass =
   'bg-bg-black backdrop-blur-xl rounded-xl overflow-hidden shadow-2xl min-w-[220px]';
 const menuRowClass =
-  'w-full px-4 py-2.5 text-left text-sm flex items-center justify-between gap-3 hover:bg-white/5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-muted)]';
+  'w-full px-4 py-2.5 text-left text-sm flex items-center justify-between gap-3 hover:bg-white/5 transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-muted)';
 
 const MobileMenu = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -106,9 +106,9 @@ const MobileMenu = () => {
   return (
     <div
       ref={menuRef}
-      className="mobile-menu-root fixed inset-0 z-[1000] pointer-events-none hidden max-[569px]:block"
+      className="mobile-menu-root fixed inset-0 z-1000 pointer-events-none hidden max-[569px]:block"
     >
-      <div className="pointer-events-auto fixed bottom-4 left-1/2 z-[1002] w-max -translate-x-1/2">
+      <div className="pointer-events-auto fixed bottom-4 left-1/2 z-1002 w-max -translate-x-1/2">
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
@@ -146,7 +146,7 @@ const MobileMenu = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="pointer-events-auto fixed inset-0 z-[1001] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+            className="pointer-events-auto fixed inset-0 z-1001 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
             role="presentation"
             onClick={closeMenu}
           >
@@ -178,7 +178,7 @@ const MobileMenu = () => {
                   ))}
                 </div>
 
-                <div className="border-t border-b border-white/[0.06]">
+                <div className="border-t border-b border-white/6">
                   <button
                     type="button"
                     onClick={() => setShowBackgrounds(!showBackgrounds)}
@@ -195,7 +195,7 @@ const MobileMenu = () => {
                       <span className="truncate">Background</span>
                     </span>
                     <span className="flex items-center gap-2 shrink-0 text-text-muted">
-                      <span className="max-w-[7.5rem] truncate text-xs text-right">
+                      <span className="max-w-30 truncate text-xs text-right">
                         {showBackgrounds ? '' : currentBackgroundLabel}
                       </span>
                       <FontAwesomeIcon
@@ -219,7 +219,7 @@ const MobileMenu = () => {
                           duration: 0.2,
                           ease: [0.32, 0.72, 0, 1],
                         }}
-                        className="overflow-hidden border-t border-white/[0.06]"
+                        className="overflow-hidden border-t border-white/6"
                       >
                         <div className="pb-1 pt-0.5">
                           {backgroundOptions.map((option) => (
@@ -244,7 +244,7 @@ const MobileMenu = () => {
                   </AnimatePresence>
                 </div>
 
-                <div className="border-t border-white/[0.06]">
+                <div className="border-t border-white/6">
                   <button
                     type="button"
                     onClick={() => toggleAccessibilityMode()}

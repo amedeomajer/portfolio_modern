@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils";
 
 const carouselDotVisual = (active: boolean, size: "default" | "overlay") =>
   cn(
-    "block rounded-full transition-[transform,background-color,box-shadow,ring-color] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]",
+    "block rounded-full transition-[transform,background-color,box-shadow,ring-color] duration-500 ease-out-fluid",
     size === "overlay"
       ? active
         ? "h-1 w-1 scale-[1.65] bg-white shadow-[0_0_6px_rgba(255,255,255,0.55)]"
@@ -54,7 +54,7 @@ const CarouselDot = ({
     className={cn(
       "group inline-flex shrink-0 items-center justify-center rounded-full touch-manipulation",
       size === "overlay" ? "p-1.5 min-h-9 min-w-9" : "p-2.5 md:p-2",
-      "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-muted)]",
+      "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-muted)",
     )}
     aria-label={`Go to project ${slideIndex + 1}`}
     aria-current={active ? "true" : undefined}
@@ -83,9 +83,9 @@ const CarouselArrow = ({
       aria-label={label}
       className={cn(
         "rounded-full flex items-center justify-center touch-manipulation",
-        "transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
+        "transition-[transform,opacity] duration-300 ease-out-fluid",
         "hover:scale-105 active:scale-[0.97]",
-        "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-muted)]",
+        "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-muted)",
         className,
       )}
     >
@@ -125,10 +125,10 @@ const ProjectCard = ({
 
   return (
     <div
-      className="cursor-pointer overflow-hidden group h-full rounded-2xl bg-transparent transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:ring-white/[0.12] md:hover:scale-[1.008]"
+      className="cursor-pointer overflow-hidden group h-full rounded-2xl bg-transparent transition-[transform,box-shadow] duration-500 ease-out-fluid hover:ring-white/12 md:hover:scale-[1.008]"
       onClick={onClick}
     >
-      <div className="relative aspect-[4/3] sm:aspect-[16/10] md:aspect-auto md:h-72 lg:h-80 overflow-hidden rounded-t-2xl z-10">
+      <div className="relative aspect-4/3 sm:aspect-16/10 md:aspect-auto md:h-72 lg:h-80 overflow-hidden rounded-t-2xl z-10">
         <Image
           src={`/images/${project.image}`}
           alt={project.imageAlt}
@@ -150,7 +150,7 @@ const ProjectCard = ({
             {projectContext}
           </p>
         </motion.div>
-        <h3 className="px-4 sm:px-5 md:px-6 text-lg sm:text-xl md:text-2xl font-semibold tracking-tight mb-2.5 sm:mb-3 text-white group-hover:text-glow transition-[color,text-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]">
+        <h3 className="px-4 sm:px-5 md:px-6 text-lg sm:text-xl md:text-2xl font-semibold tracking-tight mb-2.5 sm:mb-3 text-white group-hover:text-glow transition-[color,text-shadow] duration-500 ease-out-fluid">
           {project.name}
         </h3>
         <p className="px-4 sm:px-5 md:px-6 text-white/78 text-sm md:text-[0.9375rem] leading-relaxed line-clamp-3 sm:line-clamp-4 mb-4 sm:mb-5">
@@ -161,7 +161,7 @@ const ProjectCard = ({
           <span className="text-pretty mb-0.5">Open</span>
           <FontAwesomeIcon
             icon={faChevronRight}
-            className="w-3 h-3 opacity-80 group-hover:translate-x-0.5 transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]"
+            className="w-3 h-3 opacity-80 group-hover:translate-x-0.5 transition-transform duration-500 ease-out-fluid"
           />
         </div>
       </div>

@@ -259,7 +259,7 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
           priority
           draggable={false}
         />
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6 text-white pointer-events-none">
+        <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/80 to-transparent p-6 text-white pointer-events-none">
           {item.description && <p className="text-white/80">{item.description}</p>}
           {item.exif && (
             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-white/70">
@@ -307,7 +307,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
 
   return (
     <>
-      <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 [column-fill:_balance]">
+      <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 [column-fill:balance]">
         {items.map((item, index) => (
           <button
             key={item.id}
