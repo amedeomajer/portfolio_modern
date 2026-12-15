@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="min-h-dvh min-h-[100vh] bg-bg-black text-text-primary flex flex-col items-center justify-center px-6 py-24">
+    <div className="min-h-dvh min-h-screen bg-bg-black text-text-primary flex flex-col items-center justify-center px-6 py-24">
       <p className="text-[10px] uppercase tracking-[0.2em] text-white/40 mb-4">
         404
       </p>
@@ -14,7 +14,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/"
-        className="inline-flex items-center gap-2 rounded-full border border-glass-border px-6 py-3 text-sm font-medium text-white/90 hover:border-white/25 hover:bg-white/5 active:scale-[0.98] active:translate-y-px transition-all duration-300 ease-out-fluid focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-muted)]"
+        className="inline-flex items-center gap-2 rounded-full border border-glass-border px-6 py-3 text-sm font-medium text-white/90 hover:border-white/25 hover:bg-white/5 active:scale-[0.98] active:translate-y-px transition-all duration-300 ease-out-fluid focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-muted)"
       >
         Back home
       </Link>

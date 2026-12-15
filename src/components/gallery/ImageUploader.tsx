@@ -268,7 +268,7 @@ export function ImageUploader({ onUpload, onCancel }: ImageUploaderProps) {
               key={item.id}
               className="flex gap-3 p-3 bg-zinc-800/50 rounded-lg border border-zinc-800"
             >
-              <div className="relative h-20 w-20 shrink-0 bg-black rounded overflow-hidden">
+              <div className="relative h-20 w-20 shrink-0 bg-black rounded-sm overflow-hidden">
                 {item.preview && (
                   <ImageNext src={item.preview} alt={item.file.name} fill className="object-cover" />
                 )}

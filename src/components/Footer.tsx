@@ -20,7 +20,7 @@ const Footer = () => {
 
         <a
           href="mailto:amedeo.majer@gmail.com"
-          className="inline-block px-space-6 py-space-3 border border-transparent rounded-lg text-white font-medium hover:bg-glass active:scale-[0.98] active:translate-y-px transition-all duration-200 mb-space-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-muted)]"
+          className="inline-block px-space-6 py-space-3 border border-transparent rounded-lg text-white font-medium hover:bg-glass active:scale-[0.98] active:translate-y-px transition-all duration-200 mb-space-6 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-muted)"
         >
           amedeo.majer@gmail.com
         </a>
@@ -28,7 +28,7 @@ const Footer = () => {
         <div className="flex justify-center gap-space-6">
           <a
             href="mailto:amedeo.majer@gmail.com"
-            className="text-white/75 hover:text-white transition-colors duration-200 p-2 rounded-md active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-muted)]"
+            className="text-white/75 hover:text-white transition-colors duration-200 p-2 rounded-md active:scale-95 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-muted)"
             aria-label="Send email to Amedeo"
           >
             <FontAwesomeIcon icon={faEnvelope} className="w-6 h-6" />
@@ -37,7 +37,7 @@ const Footer = () => {
             href="https://linkedin.com/in/amedeo-majer-5b80b1159"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-white/75 hover:text-white transition-colors duration-200 p-2 rounded-md active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-muted)]"
+            className="text-white/75 hover:text-white transition-colors duration-200 p-2 rounded-md active:scale-95 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-muted)"
             aria-label="Visit LinkedIn profile"
           >
             <FontAwesomeIcon icon={faLinkedin} className="w-6 h-6" />
@@ -46,7 +46,7 @@ const Footer = () => {
             href="https://github.com/amedeomajer"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-white/75 hover:text-white transition-colors duration-200 p-2 rounded-md active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-muted)]"
+            className="text-white/75 hover:text-white transition-colors duration-200 p-2 rounded-md active:scale-95 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-muted)"
             aria-label="Visit GitHub profile"
           >
             <FontAwesomeIcon icon={faGithub} className="w-6 h-6" />

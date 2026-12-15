@@ -126,7 +126,7 @@ const Hero = () => {
           </motion.div>
         )}
 
-        <div className="mt-2 min-h-[2.5rem] md:min-h-[3rem] w-full flex items-start justify-center">
+        <div className="mt-2 min-h-10 md:min-h-12 w-full flex items-start justify-center">
           {showSubtitle && (
             <BlurText
               text="Full-Stack Web Developer"
