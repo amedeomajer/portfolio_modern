@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { GalleryItem } from '@/types/gallery';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
 function formatDate(dateStr: string): string {
   // Handle both ISO strings and raw EXIF format "YYYY:MM:DD HH:MM:SS"
@@ -38,6 +39,7 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
   const item = items[index];
+  const reduceMotion = useReducedMotion();
   const dragStart = useRef<{ x: number; y: number } | null>(null);
   const dragDelta = useRef({ x: 0, y: 0 }); // live values; state would be stale in pointer handlers
   const dragAxis = useRef<'x' | 'y' | null>(null); // locked once the dominant axis is clear
@@ -50,9 +52,13 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
   // (close button click also bubbles to the backdrop onClick)
   const requestClose = useCallback(() => {
     if (closeTimeout.current !== null) return;
+    if (reduceMotion) {
+      onClose();
+      return;
+    }
     setClosing(true);
     closeTimeout.current = setTimeout(onClose, CLOSE_ANIMATION_MS);
-  }, [onClose]);
+  }, [onClose, reduceMotion]);
 
   // Cancel pending close on unmount so a fast reopen isn't killed by a stale timer
   useEffect(() => {
@@ -78,7 +84,7 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
 
       if (e.key === 'Tab' && dialogRef.current) {
         const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          'button, summary, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
         );
         if (focusables.length === 0) return;
         const first = focusables[0];
@@ -98,9 +104,10 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
 
   // Lock body scroll while open
   useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
     };
   }, []);
 
@@ -123,7 +130,7 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
   // Drag handling: horizontal swipe navigates, pulling down closes
   const onPointerDown = (e: React.PointerEvent) => {
     // Don't start a drag from interactive controls (arrows, close button)
-    if ((e.target as HTMLElement).closest('button')) return;
+    if ((e.target as HTMLElement).closest('button, summary')) return;
     dragStart.current = { x: e.clientX, y: e.clientY };
     dragDelta.current = { x: 0, y: 0 };
     dragAxis.current = null;
@@ -185,9 +192,9 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
       role="dialog"
       aria-modal="true"
       aria-label={item?.title ? `Photo: ${item.title}` : `Photo ${index + 1} of ${items.length}`}
-      className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center select-none touch-none"
+      className="fixed inset-0 z-50 isolate flex select-none touch-none items-center justify-center overflow-hidden bg-[#101010]"
       style={{
-        animation: closing ? 'lightboxFadeOut 0.2s ease forwards' : 'lightboxFadeIn 0.25s ease',
+        animation: reduceMotion ? 'none' : closing ? 'lightboxFadeOut 0.2s ease forwards' : 'lightboxFadeIn 0.25s ease',
       }}
       onClick={onBackdropClick}
       onPointerDown={onPointerDown}
@@ -195,10 +202,28 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
     >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0" data-photo-halo>
+        <AnimatePresence initial={false}>
+          {item.thumbnailUrl && (
+            <motion.div
+              key={item.id}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.26 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.32 }}
+              className="absolute inset-[-12%] scale-110 blur-[64px]"
+            >
+              <Image src={item.thumbnailUrl} alt="" fill sizes="320px" className="object-cover" />
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_12%,#101010_95%)]" />
+      </div>
+
       {/* Close */}
       <button
         ref={closeButtonRef}
-        className="absolute top-4 right-4 text-white hover:scale-110 transition z-50"
+        className="absolute right-4 top-4 z-20 grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-[#101010]/75 text-white hover:bg-[#101010] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
         onClick={(e) => {
           e.stopPropagation();
           requestClose();
@@ -212,7 +237,7 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
       {items.length > 1 && (
         <>
           <button
-            className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 z-50 p-2 rounded-full bg-black/50 text-white hover:bg-black/80 hover:scale-110 transition"
+            className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 z-20 rounded-full border border-white/15 bg-[#101010]/75 p-2 text-white hover:bg-[#101010] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
             onClick={(e) => {
               e.stopPropagation();
               goPrev();
@@ -222,7 +247,7 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
             <ChevronLeft className="h-8 w-8" />
           </button>
           <button
-            className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 z-50 p-2 rounded-full bg-black/50 text-white hover:bg-black/80 hover:scale-110 transition"
+            className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 z-20 rounded-full border border-white/15 bg-[#101010]/75 p-2 text-white hover:bg-[#101010] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
             onClick={(e) => {
               e.stopPropagation();
               goNext();
@@ -236,47 +261,51 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
 
       {/* Image */}
       <div
-        className="relative max-w-5xl max-h-[90vh] w-full h-full"
+        className="relative z-10 mx-3 flex h-[82dvh] w-full max-w-5xl flex-col sm:mx-12"
         style={{
           transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)`,
           opacity: dragOffset.y > 0 ? Math.max(0.3, 1 - dragOffset.y / 400) : 1,
           transition:
-            dragStart.current !== null
+            reduceMotion || dragStart.current !== null
               ? 'none'
               : 'transform 0.15s ease-out, opacity 0.15s ease-out',
-          animation: 'lightboxZoomIn 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
+          animation: reduceMotion ? 'none' : 'lightboxZoomIn 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        <Image
-          key={item.id}
-          src={item.imageUrl}
-          alt={item.title || 'Gallery image'}
-          fill
-          className="object-contain"
-          style={{ animation: 'slideCrossfade 0.3s ease' }}
-          sizes="(max-width: 768px) 100vw, 80vw"
-          priority
-          draggable={false}
-        />
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6 text-white pointer-events-none">
-          {item.description && <p className="text-white/80">{item.description}</p>}
-          {item.exif && (
-            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-white/70">
-              {item.exif.dateTaken && <span>📅 {formatDate(item.exif.dateTaken)}</span>}
-              {item.exif.camera && <span>📷 {item.exif.camera}</span>}
-              {item.exif.lens && <span>🔭 {item.exif.lens}</span>}
-              {item.exif.focalLength && <span>{item.exif.focalLength}</span>}
-              {item.exif.aperture && <span>ƒ/{item.exif.aperture.replace(/^f\//i, '')}</span>}
-              {item.exif.shutterSpeed && <span>{item.exif.shutterSpeed}s</span>}
-              {item.exif.iso && <span>ISO {item.exif.iso}</span>}
-              {item.exif.location && <span>📍 {item.exif.location}</span>}
-            </div>
-          )}
-          {items.length > 1 && (
-            <p className="text-xs text-white/40 mt-2">
-              {index + 1} / {items.length}
-            </p>
+        <div className="relative min-h-0 flex-1">
+          <Image
+            key={item.id}
+            src={item.imageUrl}
+            alt={item.title || 'Gallery photograph'}
+            fill
+            className="object-contain"
+            style={{ animation: reduceMotion ? 'none' : 'slideCrossfade 0.3s ease' }}
+            sizes="(max-width: 768px) 100vw, 80vw"
+            priority
+            draggable={false}
+          />
+        </div>
+        <div className="mx-auto mt-3 w-full max-w-2xl pb-1 text-center text-[#f3eee6]">
+          <p aria-live="polite" className="text-sm font-medium">
+            {item.title || 'Untitled photograph'}
+            <span className="ml-3 text-xs tabular-nums text-[#cec6b9]">{index + 1} / {items.length}</span>
+          </p>
+          {item.description && <p className="mx-auto mt-1 max-w-prose text-sm text-[#e2dacf]">{item.description}</p>}
+          {item.exif && Object.values(item.exif).some(Boolean) && (
+            <details key={item.id} className="mt-1 text-xs text-[#e2dacf]">
+              <summary className="mx-auto w-fit cursor-pointer px-2 py-2 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2">Photo details</summary>
+              <div className="flex flex-wrap justify-center gap-x-3 gap-y-1">
+                {item.exif.dateTaken && <span>{formatDate(item.exif.dateTaken)}</span>}
+                {item.exif.camera && <span>{item.exif.camera}</span>}
+                {item.exif.lens && <span>{item.exif.lens}</span>}
+                {item.exif.focalLength && <span>{item.exif.focalLength}</span>}
+                {item.exif.aperture && <span>f/{item.exif.aperture.replace(/^f\//i, '')}</span>}
+                {item.exif.shutterSpeed && <span>{item.exif.shutterSpeed}s</span>}
+                {item.exif.iso && <span>ISO {item.exif.iso}</span>}
+                {item.exif.location && <span>{item.exif.location}</span>}
+              </div>
+            </details>
           )}
         </div>
       </div>
@@ -297,41 +326,76 @@ function prefetchImage(src: string) {
 export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
-  if (items.length === 0) {
+  const featured = items.find((item) => item.featured) ?? items[0];
+
+  if (!featured) {
     return (
-      <div className="text-center py-12">
-        <p className="text-muted-foreground">No artwork yet. Check back soon!</p>
-      </div>
+      <section aria-label="Gallery" className="mt-5 grid min-h-[15rem] content-end border-b border-[#f3eee6]/20 bg-[#161616] p-5 sm:mt-7 sm:min-h-[20rem] sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#c9c0b3]">Gallery</p>
+        <p className="mt-2 font-bricolage text-2xl">No photographs yet.</p>
+      </section>
     );
   }
 
+  const gallery = items.filter((item) => item.id !== featured.id);
+  const sequence = [featured, ...gallery];
+
   return (
     <>
-      <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 [column-fill:_balance]">
-        {items.map((item, index) => (
-          <button
-            key={item.id}
-            type="button"
-            className="group cursor-pointer relative overflow-hidden bg-zinc-900 mb-6 break-inside-avoid block w-full text-left"
-            onClick={() => setSelectedIndex(index)}
-            onMouseEnter={() => prefetchImage(item.imageUrl)}
-            aria-label={item.title ? `Open photo: ${item.title}` : `Open photo ${index + 1}`}
-          >
-            <Image
-              src={item.thumbnailUrl || item.imageUrl}
-              alt={item.title || 'Gallery image'}
-              width={item.width || 800}
-              height={item.height || 600}
-              className="w-full h-auto object-cover group-hover:scale-110 transition-transform duration-500"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            />
-          </button>
-        ))}
-      </div>
+      <figure className="mt-5 sm:mt-7">
+        <button
+          type="button"
+          className="group relative block aspect-[4/5] w-full overflow-hidden bg-[#191918] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:aspect-[2.4/1]"
+          onClick={() => setSelectedIndex(0)}
+          aria-label={`Open featured photo: ${featured.title || 'untitled photograph'}`}
+        >
+          <Image
+            src={featured.imageUrl}
+            alt={featured.title || 'Featured photograph'}
+            fill
+            sizes="(max-width: 1280px) 100vw, 1184px"
+            priority
+            className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.015] motion-reduce:transition-none"
+          />
+        </button>
+        <figcaption className="flex items-baseline gap-3 pt-3 text-sm text-[#d2cbc1]">
+          <span className="text-xs tabular-nums">01</span>
+          <span>{featured.title || 'Featured photograph'}</span>
+        </figcaption>
+      </figure>
+
+      {gallery.length > 0 && (
+        <section aria-labelledby="gallery-heading" className="mt-9 sm:mt-12">
+          <div className="mb-3 flex items-baseline justify-between gap-4 sm:mb-4">
+            <h2 id="gallery-heading" className="text-xs font-semibold uppercase tracking-[0.24em]">Gallery</h2>
+            <span className="text-xs tabular-nums text-[#c9c0b3]">{gallery.length} {gallery.length === 1 ? 'photograph' : 'photographs'}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+            {gallery.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                className="group relative aspect-[4/5] overflow-hidden bg-[#191918] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:aspect-[4/3]"
+                onClick={() => setSelectedIndex(index + 1)}
+                onMouseEnter={() => prefetchImage(item.imageUrl)}
+                aria-label={item.title ? `Open photo: ${item.title}` : `Open photo ${index + 2}`}
+              >
+                <Image
+                  src={item.thumbnailUrl || item.imageUrl}
+                  alt={item.title || 'Gallery photograph'}
+                  fill
+                  className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.035] motion-reduce:transition-none"
+                  sizes="(max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 384px"
+                />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {selectedIndex !== null && (
         <Lightbox
-          items={items}
+          items={sequence}
           index={selectedIndex}
           onClose={() => setSelectedIndex(null)}
           onNavigate={setSelectedIndex}

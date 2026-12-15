@@ -36,6 +36,10 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'Missing item id' }, { status: 400 });
     }
 
+    if (data.featured !== undefined && typeof data.featured !== 'boolean') {
+      return NextResponse.json({ error: 'Invalid featured value' }, { status: 400 });
+    }
+
     const updated = await updateItem(id, data);
     if (updated) return NextResponse.json(updated);
     return NextResponse.json({ error: 'Item not found' }, { status: 404 });

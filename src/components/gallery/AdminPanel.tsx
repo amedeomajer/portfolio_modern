@@ -16,6 +16,25 @@ export function AdminPanel({ initialItems, onLogout }: AdminPanelProps) {
   const [items, setItems] = useState<GalleryItem[]>(initialItems);
   const [isAdding, setIsAdding] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [featuredError, setFeaturedError] = useState<string | null>(null);
+
+  const setFeatured = async (id: string) => {
+    setSaving(true);
+    setFeaturedError(null);
+    try {
+      const response = await fetch('/api/gallery', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, featured: true }),
+      });
+      if (!response.ok) throw new Error('Could not change the featured photo. Try again.');
+      setItems((current) => current.map((item) => ({ ...item, featured: item.id === id })));
+    } catch {
+      setFeaturedError('Could not change the featured photo. Try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const saveOrder = async (updatedItems: GalleryItem[]) => {
     setSaving(true);
@@ -38,7 +57,7 @@ export function AdminPanel({ initialItems, onLogout }: AdminPanelProps) {
   };
 
   const handleDragEnd = async (result: DropResult) => {
-    if (!result.destination) return;
+    if (saving || !result.destination) return;
     const reordered = Array.from(items);
     const [removed] = reordered.splice(result.source.index, 1);
     reordered.splice(result.destination.index, 0, removed);
@@ -86,6 +105,7 @@ export function AdminPanel({ initialItems, onLogout }: AdminPanelProps) {
           {saving && <span className="text-xs text-zinc-500">Saving…</span>}
           <button
             className="px-4 py-2 bg-blue-600 text-white rounded-md flex items-center"
+            disabled={saving}
             onClick={() => setIsAdding(true)}
           >
             <Plus className="mr-2 h-4 w-4" /> Add Image
@@ -113,6 +133,7 @@ export function AdminPanel({ initialItems, onLogout }: AdminPanelProps) {
         </div>
       )}
 
+      {featuredError && <p role="alert" className="text-sm text-red-300">{featuredError}</p>}
       <DragDropContext onDragEnd={handleDragEnd}>
         <Droppable droppableId="gallery" direction="horizontal">
           {(provided) => (
@@ -122,7 +143,7 @@ export function AdminPanel({ initialItems, onLogout }: AdminPanelProps) {
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
             >
               {items.map((item, index) => (
-                <Draggable key={item.id} draggableId={item.id} index={index}>
+                <Draggable key={item.id} draggableId={item.id} index={index} isDragDisabled={saving}>
                   {(provided) => (
                     <div
                       ref={provided.innerRef}
@@ -137,6 +158,7 @@ export function AdminPanel({ initialItems, onLogout }: AdminPanelProps) {
                       </div>
                       <button
                         className="absolute top-2 right-2 z-10 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                        disabled={saving}
                         onClick={() => handleDelete(item.id)}
                       >
                         <X className="h-4 w-4" />
@@ -146,6 +168,7 @@ export function AdminPanel({ initialItems, onLogout }: AdminPanelProps) {
                           src={item.thumbnailUrl || item.imageUrl}
                           alt={item.title || 'Gallery image'}
                           fill
+                          sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 25vw"
                           className="object-cover"
                         />
                       </div>
@@ -153,6 +176,21 @@ export function AdminPanel({ initialItems, onLogout }: AdminPanelProps) {
                         <p className="text-sm font-semibold text-white truncate">
                           {item.title || <span className="text-zinc-500 italic">Untitled</span>}
                         </p>
+                        {item.featured ? (
+                          <span className="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-zinc-200">
+                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-zinc-200" /> Featured
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="mt-1 min-h-11 text-xs text-zinc-300 underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 disabled:opacity-50"
+                            disabled={saving || isAdding}
+                            onClick={() => setFeatured(item.id)}
+                            aria-label={`Set as featured: ${item.title || `photo ${index + 1}`}`}
+                          >
+                            Set as featured
+                          </button>
+                        )}
                       </div>
                     </div>
                   )}

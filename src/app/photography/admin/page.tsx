@@ -25,8 +25,8 @@ export default function AdminPhotographyPage() {
         const authRes = await fetch('/api/auth');
         const authData = await authRes.json();
         const isAuthed = Boolean(authData.authenticated);
-        setAuthenticated(isAuthed);
         if (isAuthed) await loadItems();
+        setAuthenticated(isAuthed);
       } catch (error) {
         console.error('Failed to bootstrap admin', error);
       } finally {
@@ -50,9 +50,9 @@ export default function AdminPhotographyPage() {
         setAuthError('Wrong password');
         return;
       }
+      await loadItems();
       setAuthenticated(true);
       setPassword('');
-      await loadItems();
     } catch {
       setAuthError('Login failed');
     } finally {
@@ -111,7 +111,7 @@ export default function AdminPhotographyPage() {
       <div className="max-w-7xl mx-auto">
         <header className="mb-8">
           <h1 className="text-3xl font-bold">Gallery Management</h1>
-          <p className="text-zinc-500">Upload, reorder, and remove photography.</p>
+          <p className="text-zinc-500">Upload, reorder, and feature photographs.</p>
         </header>
         <AdminPanel initialItems={items} onLogout={handleLogout} />
       </div>

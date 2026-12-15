@@ -18,6 +18,7 @@ export interface GalleryItem {
   description?: string;
   date: string;
   order: number;
+  featured?: boolean;
   width?: number;
   height?: number;
   exif?: ExifData;
