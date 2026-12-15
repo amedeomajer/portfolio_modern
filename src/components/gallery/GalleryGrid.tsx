@@ -41,6 +41,7 @@ const CLOSE_DRAG_THRESHOLD_PX = 100;
 function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const imageAreaRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
   const item = items[index];
   const reduceMotion = useReducedMotion();
@@ -51,6 +52,19 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
   const closeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [closing, setClosing] = useState(false);
+  const [imageArea, setImageArea] = useState({ width: 0, height: 0 });
+  const [loadedImage, setLoadedImage] = useState<{ id: string; ratio: number } | null>(null);
+
+  useEffect(() => {
+    const area = imageAreaRef.current;
+    if (!area) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setImageArea({ width, height });
+    });
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, []);
 
   // Animate out before actually unmounting; guard against double-trigger
   // (close button click also bubbles to the backdrop onClick)
@@ -88,7 +102,7 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
 
       if (e.key === 'Tab' && dialogRef.current) {
         const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
-          'button, summary, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
         );
         if (focusables.length === 0) return;
         const first = focusables[0];
@@ -134,7 +148,7 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
   // Drag handling: horizontal swipe navigates, pulling down closes
   const onPointerDown = (e: React.PointerEvent) => {
     // Don't start a drag from interactive controls (arrows, close button)
-    if ((e.target as HTMLElement).closest('button, summary')) return;
+    if ((e.target as HTMLElement).closest('button')) return;
     dragStart.current = { x: e.clientX, y: e.clientY };
     dragDelta.current = { x: 0, y: 0 };
     dragAxis.current = null;
@@ -180,6 +194,15 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
   };
 
   if (!item) return null;
+
+  const exif = item.exif;
+  const hasExif = exif && Object.values(exif).some(Boolean);
+  const imageRatio = loadedImage?.id === item.id
+    ? loadedImage.ratio
+    : item.width && item.height ? item.width / item.height : undefined;
+  // Match the visible photo edges, not the letterboxed image element.
+  const insetX = imageRatio ? Math.max(0, (imageArea.width - imageArea.height * imageRatio) / 2) : 0;
+  const insetY = imageRatio ? Math.max(0, (imageArea.height - imageArea.width / imageRatio) / 2) : 0;
 
   // Backdrop click closes — but not if it was the tail end of a drag
   const onBackdropClick = () => {
@@ -285,7 +308,7 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative min-h-0 flex-1">
+        <div ref={imageAreaRef} className="relative min-h-0 flex-1">
           <Image
             key={item.id}
             src={item.imageUrl}
@@ -295,29 +318,37 @@ function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
             style={{ animation: reduceMotion ? 'none' : 'slideCrossfade 0.3s ease' }}
             sizes="(max-width: 768px) 100vw, 80vw"
             priority
+            onLoad={(event) => {
+              const { naturalWidth, naturalHeight } = event.currentTarget;
+              if (naturalWidth && naturalHeight) {
+                setLoadedImage({ id: item.id, ratio: naturalWidth / naturalHeight });
+              }
+            }}
             draggable={false}
           />
         </div>
-        <div className="mx-auto mt-3 w-full max-w-2xl pb-1 text-center text-[#f3eee6]">
-          {items.length > 1 && (
-            <p aria-live="polite" className="text-xs tabular-nums text-[#cec6b9]">{index + 1} / {items.length}</p>
-          )}
-          {item.exif && Object.values(item.exif).some(Boolean) && (
-            <details key={item.id} className="mt-1 text-xs text-[#e2dacf]">
-              <summary className="mx-auto w-fit cursor-pointer px-2 py-2 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2">Photo details</summary>
-              <div className="flex flex-wrap justify-center gap-x-3 gap-y-1">
-                {item.exif.dateTaken && <span>{formatDate(item.exif.dateTaken)}</span>}
-                {item.exif.camera && <span>{item.exif.camera}</span>}
-                {item.exif.lens && <span>{item.exif.lens}</span>}
-                {item.exif.focalLength && <span>{item.exif.focalLength}</span>}
-                {item.exif.aperture && <span>{formatAperture(item.exif.aperture)}</span>}
-                {item.exif.shutterSpeed && <span>{item.exif.shutterSpeed}s</span>}
-                {item.exif.iso && <span>ISO {item.exif.iso}</span>}
-                {item.exif.location && <span>{item.exif.location}</span>}
+        {(hasExif || items.length > 1) && (
+          <div
+            className="mt-2 flex shrink-0 items-start justify-between gap-3 text-left text-xs leading-relaxed text-[#e2dacf]"
+            style={{ marginInlineStart: insetX, translate: `0 ${-insetY}px` }}
+          >
+            {hasExif && (
+              <div aria-label="Photo metadata" role="group" className="flex min-w-0 flex-wrap gap-x-3 gap-y-1 break-words">
+                {exif.dateTaken && <span className="min-w-0">{formatDate(exif.dateTaken)}</span>}
+                {exif.camera && <span className="min-w-0">{exif.camera}</span>}
+                {exif.lens && <span className="min-w-0">{exif.lens}</span>}
+                {exif.focalLength && <span className="min-w-0">{exif.focalLength}</span>}
+                {exif.aperture && <span className="min-w-0">{formatAperture(exif.aperture)}</span>}
+                {exif.shutterSpeed && <span className="min-w-0">{exif.shutterSpeed}s</span>}
+                {exif.iso && <span className="min-w-0">ISO {exif.iso}</span>}
+                {exif.location && <span className="min-w-0">{exif.location}</span>}
               </div>
-            </details>
-          )}
-        </div>
+            )}
+            {items.length > 1 && (
+              <p aria-live="polite" className="ml-auto shrink-0 whitespace-nowrap tabular-nums text-[#cec6b9]">{index + 1} / {items.length}</p>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
