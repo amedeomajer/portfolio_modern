@@ -5,6 +5,7 @@ import { GalleryItem } from '@/types/gallery';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import wide from './ultrawide.module.css';
 
 function formatDate(dateStr: string): string {
   // Handle both ISO strings and raw EXIF format "YYYY:MM:DD HH:MM:SS"
@@ -359,7 +360,7 @@ function prefetchImage(src: string) {
   img.src = src;
 }
 
-const TILE_SIZES = '(max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 384px';
+const TILE_SIZES = '(min-width: 1440px) and (min-aspect-ratio: 2/1) 23vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 384px';
 
 function GalleryGlow({ src, sizes, featured = false }: { src: string; sizes: string; featured?: boolean }) {
   // Blur a bounded thumbnail into transparent space. Clipping or masking the
@@ -380,10 +381,45 @@ function GalleryGlow({ src, sizes, featured = false }: { src: string; sizes: str
   );
 }
 
+const RAIL_ARROW_CLASS =
+  'grid h-11 w-11 place-items-center rounded-full border border-white/20 text-[#f3eee6] hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent';
+
 export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-
+  const railRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [railBounds, setRailBounds] = useState({ previous: false, next: false });
   const featured = items.find((item) => item.featured) ?? items[0];
+  const hasGallery = Boolean(featured) && items.some((item) => item.id !== featured?.id);
+
+  const updateRailBounds = useCallback(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const canScroll = getComputedStyle(rail).overflowX === 'auto' && rail.scrollWidth > rail.clientWidth + 2;
+    const previous = canScroll && rail.scrollLeft > 2;
+    const next = canScroll && rail.scrollWidth - rail.clientWidth - rail.scrollLeft > 2;
+    setRailBounds((current) => current.previous === previous && current.next === next ? current : { previous, next });
+  }, []);
+
+  useEffect(() => {
+    const rail = railRef.current;
+    const track = trackRef.current;
+    if (!rail || !track) return;
+    const observer = new ResizeObserver(updateRailBounds);
+    observer.observe(rail);
+    observer.observe(track);
+    updateRailBounds();
+    return () => observer.disconnect();
+  }, [hasGallery, updateRailBounds]);
+
+  const scrollRail = (direction: -1 | 1) => {
+    const rail = railRef.current;
+    if (!rail || !(direction < 0 ? railBounds.previous : railBounds.next)) return;
+    rail.scrollBy({
+      left: direction * rail.clientWidth * 0.85,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  };
 
   if (!featured) {
     return (
@@ -405,60 +441,86 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
 
   return (
     <>
-      <figure className="mt-6 sm:mt-8">
-        <div className="relative isolate">
-          <GalleryGlow src={featured.thumbnailUrl || featured.imageUrl} sizes="320px" featured />
-          <button
-            type="button"
-            className="group relative z-10 block aspect-[4/5] w-full overflow-hidden bg-[#191918] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:aspect-[2.4/1]"
-            onClick={() => setSelectedIndex(0)}
-            aria-label={`Open featured photo: ${featured.title || 'untitled photograph'}`}
-          >
-            <Image
-              src={featured.imageUrl}
-              alt={featured.title || 'Featured photograph'}
-              fill
-              sizes="(max-width: 1280px) 100vw, 1184px"
-              priority
-              className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.015] motion-reduce:transition-none"
-            />
-          </button>
-        </div>
-        {featuredMetadata.length > 0 && (
-          <figcaption className="pt-3 text-base text-[#d2cbc1] sm:text-lg">{featuredMetadata.join(' · ')}</figcaption>
-        )}
-      </figure>
-
-      {gallery.length > 0 && (
-        <section aria-labelledby="gallery-heading" className="mt-9 sm:mt-12">
-          <h2 id="gallery-heading" className="mb-3 text-sm font-semibold uppercase tracking-[0.24em] sm:text-base sm:mb-4">Gallery</h2>
-          <div className="relative isolate grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-            {gallery.map((item, index) => {
-              const thumbnail = item.thumbnailUrl || item.imageUrl;
-              return (
-                <div key={item.id} className="relative">
-                  <GalleryGlow src={thumbnail} sizes={TILE_SIZES} />
-                  <button
-                    type="button"
-                    className="group relative z-10 block aspect-[4/5] w-full overflow-hidden bg-[#191918] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:aspect-[4/3]"
-                    onClick={() => setSelectedIndex(index + 1)}
-                    onMouseEnter={() => prefetchImage(item.imageUrl)}
-                    aria-label={item.title ? `Open photo: ${item.title}` : `Open photo ${index + 2}`}
-                  >
-                    <Image
-                      src={thumbnail}
-                      alt={item.title || 'Gallery photograph'}
-                      fill
-                      className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.035] motion-reduce:transition-none"
-                      sizes={TILE_SIZES}
-                    />
-                  </button>
-                </div>
-              );
-            })}
+      <div className={`${wide.split} ${hasGallery ? wide.withRail : ''}`}>
+        <figure className={`mt-6 sm:mt-8 ${wide.featured}`}>
+          <div className="relative isolate">
+            <GalleryGlow src={featured.thumbnailUrl || featured.imageUrl} sizes="320px" featured />
+            <button
+              type="button"
+              className={`group relative z-10 block aspect-[4/5] w-full overflow-hidden bg-[#191918] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:aspect-[2.4/1] ${wide.featuredButton}`}
+              onClick={() => setSelectedIndex(0)}
+              aria-label={`Open featured photo: ${featured.title || 'untitled photograph'}`}
+            >
+              <Image
+                src={featured.imageUrl}
+                alt={featured.title || 'Featured photograph'}
+                fill
+                sizes={hasGallery ? '(min-width: 1440px) and (min-aspect-ratio: 2/1) 27vw, (max-width: 1280px) 100vw, 1184px' : '(max-width: 1280px) 100vw, 1280px'}
+                priority
+                className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.015] motion-reduce:transition-none"
+              />
+            </button>
           </div>
-        </section>
-      )}
+          {featuredMetadata.length > 0 && (
+            <figcaption className="pt-3 text-base text-[#d2cbc1] sm:text-lg">{featuredMetadata.join(' · ')}</figcaption>
+          )}
+        </figure>
+
+        {gallery.length > 0 && (
+          <section aria-labelledby="gallery-heading" className={`mt-9 sm:mt-12 ${wide.gallery}`}>
+            <div className={wide.galleryHeader}>
+              <h2 id="gallery-heading" className="mb-3 text-sm font-semibold uppercase tracking-[0.24em] sm:text-base sm:mb-4">Gallery</h2>
+              <div className={wide.railControls} role="group" aria-label="Gallery scrolling">
+                {(railBounds.previous || railBounds.next) && (
+                  <>
+                    <button type="button" className={RAIL_ARROW_CLASS} aria-label="Scroll gallery left" aria-controls="photo-rail" aria-disabled={!railBounds.previous} onClick={() => scrollRail(-1)}>
+                      <ChevronLeft className="h-5 w-5" />
+                    </button>
+                    <button type="button" className={RAIL_ARROW_CLASS} aria-label="Scroll gallery right" aria-controls="photo-rail" aria-disabled={!railBounds.next} onClick={() => scrollRail(1)}>
+                      <ChevronRight className="h-5 w-5" />
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+            <div
+              className={`${wide.rail} focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2`}
+              id="photo-rail"
+              ref={railRef}
+              onScroll={updateRailBounds}
+              tabIndex={railBounds.previous || railBounds.next ? 0 : undefined}
+              role={railBounds.previous || railBounds.next ? 'region' : undefined}
+              aria-label={railBounds.previous || railBounds.next ? 'Scrollable photographs' : undefined}
+            >
+              <div ref={trackRef} className={`relative isolate grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 ${wide.track}`}>
+                {gallery.map((item, index) => {
+                  const thumbnail = item.thumbnailUrl || item.imageUrl;
+                  return (
+                    <div key={item.id} className="relative">
+                      <GalleryGlow src={thumbnail} sizes={TILE_SIZES} />
+                      <button
+                        type="button"
+                        className={`group relative z-10 block aspect-[4/5] w-full overflow-hidden bg-[#191918] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:aspect-[4/3] ${wide.tileButton}`}
+                        onClick={() => setSelectedIndex(index + 1)}
+                        onMouseEnter={() => prefetchImage(item.imageUrl)}
+                        aria-label={item.title ? `Open photo: ${item.title}` : `Open photo ${index + 2}`}
+                      >
+                        <Image
+                          src={thumbnail}
+                          alt={item.title || 'Gallery photograph'}
+                          fill
+                          className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.035] motion-reduce:transition-none"
+                          sizes={TILE_SIZES}
+                        />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
 
       {selectedIndex !== null && (
         <Lightbox

@@ -1,0 +1,126 @@
+.railControls {
+  display: none;
+}
+
+@media (min-width: 1440px) and (min-aspect-ratio: 2/1) {
+  .shell.shell {
+    max-width: none;
+    padding-inline: clamp(2.5rem, 3vw, 8rem);
+    padding-bottom: 2.5rem;
+  }
+
+  .pageHeader.pageHeader {
+    padding-top: clamp(1.75rem, 4dvh, 3.5rem);
+    padding-bottom: 1.25rem;
+  }
+
+  .split {
+    --rail-row: clamp(6.5rem, min(24dvh, calc((100dvh - 28.5rem) / 2)), 30rem);
+    --rail-gap: 1rem;
+    --rail-inset: 1.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(0.75rem, 1.25vw, 3rem);
+    align-items: start;
+    margin-top: 1.25rem;
+  }
+
+  .withRail {
+    grid-template-columns: clamp(20rem, 27vw, 60rem) minmax(0, 1fr);
+  }
+
+  .split > .featured,
+  .gallery.gallery {
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  .withRail > .featured {
+    padding-top: calc(2.75rem + var(--rail-inset));
+  }
+
+  .split .featuredButton {
+    aspect-ratio: auto;
+    height: calc(var(--rail-row) * 2 + var(--rail-gap));
+  }
+
+  .split:not(.withRail) .featured {
+    width: min(100%, 80rem);
+  }
+
+  .galleryHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.75rem;
+    padding-inline: var(--rail-inset);
+  }
+
+  .galleryHeader > h2 {
+    margin-bottom: 0;
+  }
+
+  .railControls {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .rail {
+    --rail-columns: 3.2;
+    --rail-gaps: 3;
+    container-type: inline-size;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: var(--rail-inset);
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: #716b63 transparent;
+  }
+
+  .rail .track {
+    grid-template-columns: none;
+    grid-template-rows: repeat(2, var(--rail-row));
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100cqw - var(--rail-inset) * 2 - var(--rail-gap) * var(--rail-gaps)) / var(--rail-columns));
+    gap: var(--rail-gap);
+    width: max-content;
+    padding: var(--rail-inset);
+  }
+
+  .track > :nth-child(odd) {
+    scroll-snap-align: start;
+  }
+
+  .track .tileButton {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+}
+
+@media (min-width: 1440px) and (min-aspect-ratio: 2/1) and (max-height: 780px) {
+  .pageHeader > h1 {
+    font-size: clamp(2.5rem, 10dvh, 5rem);
+  }
+}
+
+@media (min-width: 1920px) and (min-aspect-ratio: 2/1) {
+  .rail {
+    --rail-columns: 4.2;
+    --rail-gaps: 4;
+  }
+}
+
+@media (min-width: 2700px) and (min-aspect-ratio: 2/1) {
+  .rail {
+    --rail-columns: 5.2;
+    --rail-gaps: 5;
+  }
+}
+
+@media (min-width: 3200px) and (min-aspect-ratio: 2/1) {
+  .rail {
+    --rail-columns: 6.2;
+    --rail-gaps: 6;
+  }
+}
