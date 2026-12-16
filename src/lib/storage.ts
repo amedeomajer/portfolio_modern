@@ -61,6 +61,13 @@ export async function updateItem(id: string, data: Partial<GalleryItem>) {
   const items = await getItems();
   const index = items.findIndex((item) => item.id === id);
   if (index !== -1) {
+    if (data.featured === true) {
+      for (const [otherIndex, item] of items.entries()) {
+        if (otherIndex !== index && item.featured) {
+          items[otherIndex] = { ...item, featured: false };
+        }
+      }
+    }
     items[index] = { ...items[index], ...data };
     await saveItems(items);
     return items[index];

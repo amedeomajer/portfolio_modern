@@ -1,0 +1,195 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Flatten the scroll wrappers in the regular layout, so the featured
+   frame still appears above the gallery heading and vertical grid. */
+.railFrame,
+.rail,
+.track {
+  display: contents;
+}
+
+.galleryHeader {
+  order: 1;
+}
+
+.galleryHeader[data-has-gallery="false"],
+.railControls {
+  display: none;
+}
+
+.tiles {
+  order: 2;
+}
+
+@media (min-width: 1440px) and (min-aspect-ratio: 2/1) {
+  .shell.shell {
+    max-width: none;
+    --page-gutter: clamp(2.5rem, 3vw, 8rem);
+    padding-inline: var(--page-gutter);
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 34rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .pageHeader.pageHeader {
+    padding-top: clamp(1.75rem, 4dvh, 3.5rem);
+    padding-bottom: 1.25rem;
+  }
+
+  .layout {
+    --rail-gap: 1rem;
+    --rail-inset: var(--page-gutter);
+    --glow-room: clamp(1.75rem, 3dvh, 3rem);
+    --gallery-header: 2.75rem;
+    flex: 1;
+    min-height: 0;
+    margin-top: 1.25rem;
+  }
+
+  .galleryHeader,
+  .galleryHeader[data-has-gallery="false"] {
+    display: flex;
+    order: 0;
+    margin-top: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: var(--gallery-header);
+    flex: none;
+  }
+
+  .galleryHeader > h2 {
+    margin-bottom: 0;
+  }
+
+  .railControls {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  .railFrame {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    margin-inline: calc(-1 * var(--page-gutter));
+  }
+
+  .railFrame:has(.rail:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+
+  .rail {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    container-type: size;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: max(var(--rail-inset), 4rem);
+    scrollbar-width: thin;
+    scrollbar-color: #716b63 transparent;
+  }
+
+  .rail .track {
+    --photo-height: max(0px, calc(100cqh - var(--glow-room) * 2 - var(--caption-space)));
+    --featured-width: calc(var(--photo-height) * var(--featured-ratio));
+    --tile-height: max(0px, calc((var(--photo-height) - var(--rail-gap)) / 2));
+    display: block;
+    position: relative;
+    isolation: isolate;
+    width: calc(2 * var(--rail-inset) + var(--featured-width) + var(--featured-gap) + max(
+      var(--tile-height) * var(--top-length) + var(--rail-gap) * var(--top-gaps),
+      var(--tile-height) * var(--bottom-length) + var(--rail-gap) * var(--bottom-gaps)
+    ));
+    height: 100cqh;
+  }
+
+  .track .tiles {
+    display: contents;
+  }
+
+  .track .featured {
+    position: absolute;
+    top: var(--glow-room);
+    left: var(--rail-inset);
+    margin-top: 0;
+    width: var(--featured-width);
+  }
+
+  .track .featuredButton {
+    height: var(--photo-height);
+    aspect-ratio: auto;
+  }
+
+  .featuredCaption {
+    width: max-content;
+  }
+
+  .track .tile {
+    position: absolute;
+    top: calc(var(--glow-room) + var(--photo-row) * (var(--tile-height) + var(--rail-gap)));
+    left: calc(var(--rail-inset) + var(--featured-width) + var(--featured-gap) + var(--tile-height) * var(--photo-offset) + var(--rail-gap) * var(--photo-gaps));
+    width: calc(var(--tile-height) * var(--photo-ratio));
+    height: var(--tile-height);
+  }
+
+  /* Fade the photo strip into the actual page behind it, including any
+     nearby glow. Keep the scrollbar band opaque below the vertical fade. */
+  .rail {
+    --edge-left: var(--rail-inset);
+    --edge-right: var(--rail-inset);
+    mask-image:
+      linear-gradient(90deg, transparent, #000 var(--edge-left), #000 calc(100% - var(--edge-right)), transparent),
+      linear-gradient(
+        transparent,
+        #000 var(--glow-room),
+        #000 calc(100% - var(--scrollbar-space, 0px) - var(--glow-room)),
+        transparent calc(100% - var(--scrollbar-space, 0px)),
+        #000 calc(100% - var(--scrollbar-space, 0px))
+      );
+    mask-composite: intersect;
+  }
+
+  .rail[data-more-left="true"] {
+    --edge-left: clamp(4rem, 5vw, 8rem);
+  }
+
+  .rail[data-more-right="true"] {
+    --edge-right: clamp(4rem, 5vw, 8rem);
+  }
+
+  @media (forced-colors: active) {
+    .rail {
+      mask-image: none;
+    }
+  }
+
+  .track .tileButton {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+
+  .track .photo {
+    object-fit: contain;
+  }
+
+  .track .tileButton:hover .photo,
+  .track .featuredButton:hover .photo {
+    transform: none;
+  }
+}
+
+@media (min-width: 1440px) and (min-aspect-ratio: 2/1) and (max-height: 780px) {
+  .pageHeader > h1 {
+    font-size: clamp(2.5rem, 10dvh, 5rem);
+  }
+}
