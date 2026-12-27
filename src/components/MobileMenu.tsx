@@ -18,7 +18,7 @@ import {
   faChevronDown,
   faChevronUp,
 } from '@fortawesome/free-solid-svg-icons';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useBackground, BackgroundType } from '@/context/BackgroundContext';
 import GlassSurface from './ui/GlassSurface';
 import { cn } from '@/lib/utils';
@@ -42,14 +42,22 @@ const MobileMenu = () => {
   const [showBackgrounds, setShowBackgrounds] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const pathname = usePathname();
   const { background, setBackground, accessibilityMode, toggleAccessibilityMode } = useBackground();
 
   const scrollToSection = (sectionId: string) => {
+    setIsOpen(false);
+
+    if (pathname !== '/') {
+      // Sections only exist on the home page
+      router.push(`/#${sectionId}`);
+      return;
+    }
+
     const section = document.getElementById(sectionId);
     if (section) {
       section.scrollIntoView({ behavior: 'smooth' });
     }
-    setIsOpen(false);
   };
 
   const handleBackgroundSelect = (value: BackgroundType) => {
@@ -98,6 +106,10 @@ const MobileMenu = () => {
       label: 'Photography',
       action: () => {
         setIsOpen(false);
+        if (pathname.startsWith('/photography')) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
         router.push('/photography');
       },
     },

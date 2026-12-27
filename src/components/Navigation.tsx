@@ -11,7 +11,7 @@ import {
 import Dock from './ui/Dock';
 import MobileMenu from './MobileMenu';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   faUser,
   faBriefcase,
@@ -25,14 +25,32 @@ const SECTION_IDS = ['hero', 'about', 'work', 'experience', 'contact'] as const;
 
 const Navigation = () => {
   const router = useRouter();
+  const pathname = usePathname();
+  const isHome = pathname === '/';
+  const isPhotography = pathname.startsWith('/photography');
   const [activeSection, setActiveSection] = useState<(typeof SECTION_IDS)[number]>('hero');
   const [showDock, setShowDock] = useState(false);
 
   const scrollToSection = (sectionId: string) => {
+    if (!isHome) {
+      // Sections only exist on the home page
+      router.push(`/#${sectionId}`);
+      return;
+    }
+
     const section = document.getElementById(sectionId);
     if (section) {
       section.scrollIntoView({ behavior: 'smooth' });
     }
+  };
+
+  const goToPhotography = () => {
+    if (isPhotography) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    router.push('/photography');
   };
 
   useEffect(() => {
@@ -80,6 +98,13 @@ const Navigation = () => {
   }, []);
 
   useEffect(() => {
+    // The hero intro (and its completion event) only exists on the home page;
+    // elsewhere the dock should be visible right away.
+    if (!isHome) {
+      setShowDock(true);
+      return;
+    }
+
     const revealDock = () => setShowDock(true);
 
     window.addEventListener(HERO_INTRO_COMPLETE_EVENT, revealDock);
@@ -91,48 +116,49 @@ const Navigation = () => {
       window.removeEventListener(HERO_INTRO_COMPLETE_EVENT, revealDock);
       window.clearTimeout(fallbackTimer);
     };
-  }, []);
+  }, [isHome]);
 
   const dockItems = [
     {
       icon: <FontAwesomeIcon icon={faHome} className="w-5 h-5" />,
       label: 'Home',
       sectionId: 'hero',
-      isActive: activeSection === 'hero',
+      isActive: isHome && activeSection === 'hero',
       onClick: () => scrollToSection('hero'),
     },
     {
       icon: <FontAwesomeIcon icon={faUser} className="w-5 h-5" />,
       label: 'About',
       sectionId: 'about',
-      isActive: activeSection === 'about',
+      isActive: isHome && activeSection === 'about',
       onClick: () => scrollToSection('about'),
     },
     {
       icon: <FontAwesomeIcon icon={faBriefcase} className="w-5 h-5" />,
       label: 'Work',
       sectionId: 'work',
-      isActive: activeSection === 'work',
+      isActive: isHome && activeSection === 'work',
       onClick: () => scrollToSection('work'),
     },
     {
       icon: <FontAwesomeIcon icon={faFileAlt} className="w-5 h-5" />,
       label: 'Experience',
       sectionId: 'experience',
-      isActive: activeSection === 'experience',
+      isActive: isHome && activeSection === 'experience',
       onClick: () => scrollToSection('experience'),
     },
     {
       icon: <FontAwesomeIcon icon={faEnvelope} className="w-5 h-5" />,
       label: 'Contact',
       sectionId: 'contact',
-      isActive: activeSection === 'contact',
+      isActive: isHome && activeSection === 'contact',
       onClick: () => scrollToSection('contact'),
     },
     {
       icon: <FontAwesomeIcon icon={faCamera} className="w-5 h-5" />,
       label: 'Photography',
-      onClick: () => router.push('/photography'),
+      isActive: isPhotography,
+      onClick: goToPhotography,
     },
   ];
 
