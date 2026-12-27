@@ -3,7 +3,6 @@ import About from "@/components/About";
 import Work from "@/components/Work";
 import Experience from "@/components/Experience";
 import Footer from "@/components/Footer";
-import Navigation from "@/components/Navigation";
 import FixedBackground from "@/components/FixedBackground";
 
 export default function Home() {
@@ -50,8 +49,6 @@ export default function Home() {
 
       {/* Grain overlay for texture */}
       <div className="grain-overlay" aria-hidden="true" />
-
-      <Navigation />
 
       <main id="main-content" className="relative z-10" tabIndex={-1}>
         <Hero />
